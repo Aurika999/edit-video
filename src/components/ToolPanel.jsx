@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { EMOJIS } from '../lib/constants';
+import { STICKER_GROUPS } from '../lib/stickers';
 import MusicPanel from './MusicPanel';
 import CutPanel from './CutPanel';
 import ClipList from './ClipList';
@@ -18,6 +19,8 @@ export default function ToolPanel(props) {
   const { library, onAddEmoji, onAddSticker, onAddStickerFiles, onAddText } = props;
   const [tab, setTab] = useState('sabloane');
   const [text, setText] = useState('GOOOL! ⚽');
+  const [group, setGroup] = useState(null); // ce stickere se vad (null = toate)
+  const shown = library.filter((st) => !group || (st.lang ?? 'mine') === group);
 
   const submitText = () => { if (text.trim()) onAddText(text.trim()); };
 
@@ -40,8 +43,13 @@ export default function ToolPanel(props) {
 
       {tab === 'stickere' && (
         <>
+          <div className="chips">
+            {STICKER_GROUPS.filter(([g]) => g !== 'mine' || library.some((st) => !st.lang)).map(([g, label]) => (
+              <button key={label} className={group === g ? 'active' : ''} onClick={() => setGroup(g)}>{label}</button>
+            ))}
+          </div>
           <div className="stickers">
-            {library.map((st) => (
+            {shown.map((st) => (
               <button key={st.src} title={`Adaugă ${st.name}`} onClick={() => onAddSticker(st)}>
                 <img src={st.src} alt={st.name} />
               </button>

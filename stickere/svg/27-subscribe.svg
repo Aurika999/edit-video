@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="300" viewBox="0 0 1000 300">
+<rect x="30" y="40" width="940" height="220" rx="110" fill="#e53935" stroke="#fff" stroke-width="12"/>
+<rect x="30" y="40" width="940" height="220" rx="110" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+<circle cx="150" cy="150" r="82" fill="#fff"/>
+<path d="M150 92 Q108 92 106 140 V178 L92 196 H208 L194 178 V140 Q192 92 150 92 Z" fill="#1a1a1a"/><circle cx="150" cy="206" r="14" fill="#1a1a1a"/>
+<text x="595" y="150" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="110" letter-spacing="3" fill="#fff" stroke="#1a1a1a" stroke-width="10" data-maxw="660">SUBSCRIBE</text>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="380" viewBox="0 0 1000 380">
+<g transform="rotate(-4 500 190)">
+<rect x="40" y="50" width="920" height="200" rx="28" fill="#8e24aa" stroke="#1a1a1a" stroke-width="12"/>
+<rect x="40" y="50" width="920" height="70" rx="28" fill="#fff" opacity="0.18"/>
+<text x="500" y="152" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="150" letter-spacing="3" fill="#fff" stroke="#1a1a1a" stroke-width="14" data-maxw="840">DRIBLING</text>
+<rect x="300" y="250" width="400" height="90" rx="45" fill="#1a1a1a" stroke="#fff" stroke-width="7"/>
+<text x="500" y="296" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="64" letter-spacing="3" fill="#ffd600" stroke="#1a1a1a" stroke-width="4" data-maxw="350">DE VIS</text>
+</g></svg>

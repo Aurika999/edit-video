@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="300" viewBox="0 0 1000 300">
+<rect x="30" y="40" width="940" height="220" rx="110" fill="#e53935" stroke="#fff" stroke-width="12"/>
+<rect x="30" y="40" width="940" height="220" rx="110" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+<circle cx="150" cy="150" r="82" fill="#fff"/>
+<path d="M150 205 L95 150 Q72 120 98 98 Q125 80 150 110 Q175 80 202 98 Q228 120 205 150 Z" fill="#e53935"/>
+<text x="595" y="150" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="110" letter-spacing="3" fill="#fff" stroke="#1a1a1a" stroke-width="10" data-maxw="660">LIKE & SHARE</text>
+</svg>

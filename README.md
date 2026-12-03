@@ -41,7 +41,7 @@ text și muzică peste video, apoi salvezi un fișier MP4 gata de urcat pe YouTu
      melodiei (zoom, flash, tremurat), ca pe TikTok. **🔀 Altă melodie** schimbă melodia,
      **❌ Scoate șablonul** le scoate. Tot aici pornești efectele de mână și alegi culorile (Vii, Apus, Cinema, Alb-negru…).
    - **😀 Emoji**: un clic și apare pe video.
-   - **🖼️ Stickere**: stickerele RĂZVAN sau un PNG de-al tău.
+   - **🖼️ Stickere**: stickerele RĂZVAN, mesaje în română și în engleză (le alegi de sus: ⭐ RĂZVAN / 🇷🇴 Română / 🇬🇧 English) sau un PNG de-al tău.
    - **🔤 Text**: scrii, apeși „Adaugă text”, iar culoarea o alegi din dreapta.
    - **🎵 Muzică**: cauți muzică gratuită online (scrii un cuvânt în engleză, de ex. „energetic”,
      asculți cu ▶ și apeși „Folosește”) sau alegi un MP3 de pe calculator. Alegi apoi de la ce secundă pornește, volumul, repetarea,
@@ -111,6 +111,8 @@ src/
 ```
 
 **Sticker nou permanent:** pune PNG-ul în `src/assets/stickere/`, apoi adaugă-l în `src/lib/stickers.js`.
+Stickerele cu mesaje sunt desenate în `sursa/stickere_noi.py` (rulezi `python sursa/stickere_noi.py`, apoi
+transformi SVG-urile din `stickere/svg/` în PNG).
 **Emoji nou:** adaugă-l în lista `EMOJIS` din `src/lib/constants.js`.
 
 Pentru o versiune finală, care se poate pune pe un site:
