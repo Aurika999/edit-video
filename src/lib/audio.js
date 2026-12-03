@@ -2,8 +2,9 @@
 // atat pentru ascultare cat si pentru fisierul salvat.
 
 export class AudioEngine {
-  constructor(video, music) {
-    this.video = video;
+  constructor(music) {
+    this.videos = new Set(); // elementele <video> ale clipurilor
+    this.sources = new WeakMap();
     this.music = music;
     this.ctx = null;
     this.videoVolume = 1;
@@ -16,7 +17,6 @@ export class AudioEngine {
       this.musicGain = ctx.createGain();
       this.monitor = ctx.createGain();
       this.rec = ctx.createMediaStreamDestination();
-      ctx.createMediaElementSource(this.video).connect(this.videoGain);
       ctx.createMediaElementSource(this.music).connect(this.musicGain);
       for (const g of [this.videoGain, this.musicGain]) {
         g.connect(this.monitor); // la difuzoare
@@ -24,8 +24,28 @@ export class AudioEngine {
       }
       this.monitor.connect(ctx.destination);
       this.videoGain.gain.value = this.videoVolume;
+      this.videos.forEach((el) => this.#connect(el));
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+
+  /** Sunetul unui clip intra in amestec (o singura data pentru fiecare element). */
+  addVideo(el) {
+    this.videos.add(el);
+    if (this.ctx) this.#connect(el);
+  }
+
+  #connect(el) {
+    if (this.sources.has(el)) return;
+    const src = this.ctx.createMediaElementSource(el);
+    src.connect(this.videoGain);
+    this.sources.set(el, src);
+  }
+
+  removeVideo(el) {
+    this.videos.delete(el);
+    this.sources.get(el)?.disconnect();
+    this.sources.delete(el);
   }
 
   get recordStream() {

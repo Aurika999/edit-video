@@ -120,10 +120,10 @@ export default function Stage({ canvasRef, videoInfo, overlays, selected, export
       {!videoInfo && (
         <div className={`drop ${over ? 'over' : ''}`}>
           <div className="big">🎬</div>
-          <div><b>Trage aici un video</b><br />sau apasă butonul de mai jos<br /><span className="hint">Pe telefon îl alegi din Galerie.</span></div>
+          <div><b>Trage aici un video</b><br />sau apasă butonul de mai jos<br /><span className="hint">Pe telefon îl alegi din Galerie. Poți alege și mai multe: se lipesc unul după altul.</span></div>
           <button className="primary" onClick={() => fileRef.current.click()}>📂 Deschide video</button>
-          <input ref={fileRef} type="file" accept="video/*" hidden
-            onChange={(e) => { if (e.target.files[0]) onOpenVideo(e.target.files[0]); e.target.value = ''; }} />
+          <input ref={fileRef} type="file" accept="video/*" multiple hidden
+            onChange={(e) => { if (e.target.files.length) onOpenVideo([...e.target.files]); e.target.value = ''; }} />
         </div>
       )}
     </div>

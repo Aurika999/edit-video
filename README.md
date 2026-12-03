@@ -33,7 +33,8 @@ text și muzică peste video, apoi salvezi un fișier MP4 gata de urcat pe YouTu
 
 ## Cum o folosești
 
-1. **Deschide video**: butonul de sus sau tragi fișierul în fereastră.
+1. **Deschide video**: butonul de sus sau tragi fișierul în fereastră. Dacă alegi mai multe
+   video-uri deodată, se lipesc unul după altul; altele le pui la final cu **➕ Adaugă video**.
 2. Mergi la secunda dorită (bara de timp sau săgețile ← →).
 3. Din stânga alegi:
    - **😀 Emoji**: un clic și apare pe video.
@@ -42,7 +43,8 @@ text și muzică peste video, apoi salvezi un fișier MP4 gata de urcat pe YouTu
    - **🎵 Muzică**: cauți muzică gratuită online (scrii un cuvânt în engleză, de ex. „energetic”,
      asculți cu ▶ și apeși „Folosește”) sau alegi un MP3 de pe calculator. Alegi apoi de la ce secundă pornește, volumul, repetarea,
      intrarea lină și stingerea la final. Tot aici reglezi volumul sunetului din video.
-   - **✂️ Taie**: alegi de unde până unde păstrezi clipul și scoți bucăți din mijloc
+   - **🎬 Montaj**: lista video-urilor lipite (schimbi ordinea cu ⬆️ ⬇️, scoți unul cu 🗑️).
+     Tot aici tai: alegi de unde până unde păstrezi clipul și scoți bucăți din mijloc
      („De la” / „Până la”, cu butonul „acum”, apoi „Taie bucata”). Bucățile tăiate apar hașurate
      pe bara de timp și sunt sărite la redare și la salvare. Video-ul original nu se schimbă.
 4. Tragi elementele cu mouse-ul. **Pătrățelul galben** din colț sau **rotița mouse-ului** le mărește.
@@ -80,7 +82,9 @@ src/
   App.css               aspectul
   components/
     Header.jsx          bara de sus (deschide / salvează)
-    ToolPanel.jsx       stânga: Emoji, Stickere, Text, Muzică
+    ToolPanel.jsx       stânga: Emoji, Stickere, Text, Muzică, Montaj
+    ClipList.jsx        lista video-urilor lipite
+    CutPanel.jsx        tăierea
     MusicPanel.jsx      setările pentru muzică
     OnlineMusic.jsx     căutarea de muzică gratuită online
     Stage.jsx           video-ul (mutare și mărire cu mouse-ul)
@@ -91,6 +95,8 @@ src/
     render.js           desenarea pe canvas și animațiile
     audio.js            amestecul sunet video + muzică
     exportVideo.js      salvarea în MP4/WEBM
+    player.js           mai multe video-uri lipite, redate ca unul singur
+    cuts.js             calculele pentru tăieturi
     stickers.js         lista stickerelor RĂZVAN
     constants.js        emoji-uri, animații, fonturi
   assets/stickere/      PNG-urile stickerelor

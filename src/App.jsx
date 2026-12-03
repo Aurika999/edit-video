@@ -10,20 +10,23 @@ import { AudioEngine, syncMusic } from './lib/audio';
 import { loadImage, renderFrame } from './lib/render';
 import { canShareFile, downloadBlob, exportVideo, isTouchDevice, shareFile } from './lib/exportVideo';
 import { isAudioFile, isImageFile, isVideoFile } from './lib/format';
-import { MAX_SIZE } from './lib/constants';
+import { Player, closeClip, openClip, outputSize } from './lib/player';
 import { emptyEdit, finalDuration, nextKept, removedAt, removedRanges, toFinalTime } from './lib/cuts';
 import './App.css';
 
 let nextId = 1;
 
 export default function App() {
-  // Elementele video/audio nu apar in pagina; video-ul se vede doar prin canvas.
-  const [video] = useState(() => Object.assign(document.createElement('video'), { playsInline: true, preload: 'auto' }));
+  // "video" = unul sau mai multe clipuri lipite, care se poarta ca un singur video.
+  // Elementele video/audio nu se vad in pagina; video-ul se vede doar prin canvas.
+  const [video] = useState(() => new Player());
   const [musicEl] = useState(() => Object.assign(document.createElement('audio'), { preload: 'auto' }));
-  const engine = useMemo(() => new AudioEngine(video, musicEl), [video, musicEl]);
+  const engine = useMemo(() => new AudioEngine(musicEl), [musicEl]);
   const canvasRef = useRef(null);
 
   const [videoInfo, setVideoInfo] = useState(null); // { name, W, H, duration }
+  const [clips, setClips] = useState([]); // [{ id, el, name, duration, w, h }] in ordinea lipirii
+  const [loading, setLoading] = useState(false);
   const [overlays, setOverlays] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [library, setLibrary] = useState(BUILTIN_STICKERS);
@@ -58,7 +61,7 @@ export default function App() {
           else { video.currentTime = next; t = next; }
         }
         const sel = L.exporting ? null : L.overlays.find((o) => o.id === L.selectedId);
-        renderFrame(c.getContext('2d'), { video, overlays: L.overlays, selected: sel, W: c.width, H: c.height, t, animate: !video.paused || L.exporting });
+        renderFrame(c.getContext('2d'), { video: video.el, overlays: L.overlays, selected: sel, W: c.width, H: c.height, t, animate: !video.paused || L.exporting });
         // Muzica merge dupa timpul din clipul FINAL, ca sa nu sara la taieturi.
         const m = L.music && { ...L.music, at: toFinalTime(L.removed, L.music.at) };
         const inCut = L.removed.length > 0 && !!removedAt(L.removed, t);
@@ -78,44 +81,76 @@ export default function App() {
     return () => evs.forEach((e) => video.removeEventListener(e, on));
   }, [video]);
 
-  // Pe iPhone, un video care nu e in pagina uneori nu-si mai arata cadrele pe canvas.
-  // Il punem in pagina, dar invizibil.
-  useEffect(() => {
-    Object.assign(video.style, { position: 'fixed', left: 0, top: 0, width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' });
-    video.setAttribute('playsinline', '');
-    document.body.appendChild(video);
-    return () => video.remove();
-  }, [video]);
-
   useEffect(() => engine.setVideoVolume(videoVolume), [engine, videoVolume]);
 
-  /* ---------- fisiere ---------- */
-  const loadVideo = useCallback((file) => {
-    if (video.src) URL.revokeObjectURL(video.src);
-    video.onloadedmetadata = async () => {
-      // Unele fisiere WEBM nu-si spun durata pana nu sari la final.
-      if (!Number.isFinite(video.duration)) {
-        video.currentTime = 1e9;
-        await new Promise((resolve) => {
-          const done = () => { video.removeEventListener('durationchange', check); resolve(); };
-          const check = () => Number.isFinite(video.duration) && done();
-          video.addEventListener('durationchange', check);
-          setTimeout(done, 4000);
-        });
-      }
-      const w = video.videoWidth || 1280, h = video.videoHeight || 720;
-      const k = Math.min(1, MAX_SIZE / Math.max(w, h));
-      const d = Number.isFinite(video.duration) ? video.duration : 0;
-      if (d <= 0) { alert('Video-ul pare gol sau stricat. Încearcă alt fișier.'); return; }
-      video.currentTime = 0;
-      setEdit(emptyEdit(d));
-      setVideoInfo({ name: file.name, W: Math.round((w * k) / 2) * 2, H: Math.round((h * k) / 2) * 2, duration: d });
-      setOverlays((prev) => prev.map((o) => ({ ...o, end: Math.min(o.end, d), start: Math.min(o.start, Math.max(0, d - 0.1)) })));
-    };
-    video.onerror = () => alert('Nu pot deschide acest video. Încearcă un fișier MP4 sau WEBM.');
-    video.src = URL.createObjectURL(file);
-    try { engine.ensure(); } catch { /* porneste la primul Play */ }
+  /* ---------- fisiere / clipuri ---------- */
+  const clipsRef = useRef([]);
+
+  // Pune clipurile in player si potriveste restul (durata, taieturi, elemente).
+  // cuts: 'reset' = taieturile se sterg, 'extend' = raman (clipurile noi s-au pus la final).
+  const applyClips = useCallback((next, cuts) => {
+    const oldD = clipsRef.current.reduce((s, c) => s + c.duration, 0);
+    clipsRef.current = next;
+    setClips(next);
+    video.setClips(next);
+    next.forEach((c) => engine.addVideo(c.el));
+    if (!next.length) { setVideoInfo(null); setEdit(null); return; }
+    const d = video.duration;
+    const name = next.length === 1 ? next[0].name : `${next.length} clipuri`;
+    setVideoInfo({ name, ...outputSize(next), duration: d });
+    setEdit((prev) => {
+      if (cuts !== 'extend' || !prev) return emptyEdit(d);
+      return { ...prev, end: prev.end >= oldD - 0.001 ? d : prev.end };
+    });
+    setOverlays((prev) => prev.map((o) => ({ ...o, end: Math.min(o.end, d), start: Math.min(o.start, Math.max(0, d - 0.1)) })));
   }, [video, engine]);
+
+  const openFiles = async (files) => {
+    const out = [];
+    for (const f of files) {
+      try { out.push(await openClip(f)); } catch (e) { alert(e.message); }
+    }
+    return out;
+  };
+
+  /** Deschide video (unul sau mai multe, lipite in ordinea alegerii) in locul celor de acum. */
+  const loadVideo = useCallback(async (fileOrFiles) => {
+    const files = [].concat(fileOrFiles);
+    try { engine.ensure(); } catch { /* porneste la primul Play */ }
+    setLoading(true);
+    const fresh = await openFiles(files);
+    setLoading(false);
+    if (!fresh.length) return;
+    const old = clipsRef.current;
+    applyClips(fresh, 'reset');
+    old.forEach((c) => { engine.removeVideo(c.el); closeClip(c); });
+    video.currentTime = 0;
+  }, [video, engine, applyClips]);
+
+  /** Lipeste alte video-uri la finalul celor de acum. */
+  const addVideos = useCallback(async (files) => {
+    if (!clipsRef.current.length) return loadVideo(files);
+    try { engine.ensure(); } catch { /* porneste la primul Play */ }
+    setLoading(true);
+    const fresh = await openFiles(files);
+    setLoading(false);
+    if (fresh.length) applyClips([...clipsRef.current, ...fresh], 'extend');
+  }, [engine, applyClips, loadVideo]);
+
+  const moveClip = (id, dir) => {
+    const list = [...clipsRef.current], i = list.findIndex((c) => c.id === id), j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    applyClips(list, 'reset');
+  };
+
+  const removeClip = (id) => {
+    const c = clipsRef.current.find((x) => x.id === id);
+    if (!c) return;
+    applyClips(clipsRef.current.filter((x) => x !== c), 'reset');
+    engine.removeVideo(c.el);
+    closeClip(c);
+  };
 
   const loadMusic = useCallback((file, credit = null) => {
     if (musicEl.src) URL.revokeObjectURL(musicEl.src);
@@ -176,8 +211,8 @@ export default function App() {
   };
 
   const onDropFiles = (files) => {
-    const v = files.find(isVideoFile);
-    if (v) loadVideo(v);
+    const vids = files.filter(isVideoFile);
+    if (vids.length) (clipsRef.current.length ? addVideos(vids) : loadVideo(vids));
     const a = files.find(isAudioFile);
     if (a) loadMusic(a);
     addStickerFiles(files);
@@ -193,8 +228,9 @@ export default function App() {
       // Daca esti intr-o bucata taiata (sau dupa final), pornim de la urmatoarea bucata pastrata.
       let next = nextKept(L.removed, t, D);
       if (next === null) next = nextKept(L.removed, 0, D) ?? 0;
+      video.unlock(); // pe iPhone: toate clipurile pot porni dupa aceasta atingere
       if (next !== video.currentTime) video.currentTime = next;
-      video.play();
+      video.play().catch(() => {});
     } else video.pause();
   }, [video, engine]);
 
@@ -239,7 +275,7 @@ export default function App() {
 
   // Doar pentru testare in modul de dezvoltare (npm run dev).
   if (import.meta.env.DEV) {
-    window.__editor = { loadVideo, loadMusic, addEmoji, addText, addSticker, library, video, musicEl, live, startExport, lastExport };
+    window.__editor = { loadVideo, addVideos, moveClip, removeClip, clips: clipsRef, loadMusic, addEmoji, addText, addSticker, library, video, musicEl, live, startExport, lastExport };
   }
 
   return (
@@ -248,6 +284,7 @@ export default function App() {
         canExport={!!videoInfo && !exporting}
         lastExport={lastExport}
         onOpenVideo={loadVideo}
+        onAddVideos={videoInfo ? addVideos : null}
         onExport={startExport}
       />
       <main>
@@ -270,6 +307,11 @@ export default function App() {
           finalDuration={finalDur}
           onEditChange={setEdit}
           onSeek={seek}
+          clips={clips}
+          loading={loading}
+          onAddVideos={addVideos}
+          onMoveClip={moveClip}
+          onRemoveClip={removeClip}
         />
         <section className="center">
           <Stage
@@ -293,6 +335,7 @@ export default function App() {
             selectedId={selectedId}
             music={music}
             removed={removed}
+            bounds={clips.length > 1 ? video.clips.slice(1).map((c) => c.offset) : []}
             finalDuration={finalDur}
             onTogglePlay={togglePlay}
             onSeek={seek}

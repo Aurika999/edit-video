@@ -38,9 +38,10 @@ export async function exportVideo({ canvas, video, engine, onProgress, control, 
   engine.ensure();
 
   // Pe iPhone video-ul poate porni doar in urma unei atingeri: il "deblocam" acum,
-  // cat inca suntem in clic-ul de pe butonul Salveaza.
-  video.play()?.catch(() => {});
+  // cat inca suntem in clic-ul de pe butonul Salveaza (toate clipurile, daca sunt mai multe).
   video.pause();
+  if (video.unlock) video.unlock();
+  else { video.play()?.catch(() => {}); video.pause(); }
 
   // Telefonul sa nu stinga ecranul in timpul salvarii (altfel se opreste inregistrarea).
   let wake = null;

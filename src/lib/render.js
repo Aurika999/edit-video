@@ -103,8 +103,16 @@ export function drawSelection(ctx, o, W, H) {
 }
 
 export function renderFrame(ctx, { video, overlays, selected, W, H, t, animate = true }) {
-  if (video.readyState >= 2) ctx.drawImage(video, 0, 0, W, H);
-  else {
+  if (video && video.readyState >= 2) {
+    // Clipurile lipite pot avea alta forma (de ex. unul vertical): incape intreg, cu negru pe margini.
+    const vw = video.videoWidth || W, vh = video.videoHeight || H;
+    const k = Math.min(W / vw, H / vh), dw = vw * k, dh = vh * k;
+    if (Math.abs(dw - W) > 1 || Math.abs(dh - H) > 1) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.drawImage(video, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  } else {
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
   }

@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 
-export default function Header({ canExport, lastExport, onOpenVideo, onExport }) {
+export default function Header({ canExport, lastExport, onOpenVideo, onAddVideos, onExport }) {
   const fileRef = useRef(null);
+  const addRef = useRef(null);
   return (
     <header>
       <h1>⚽ EDITOR RĂZVAN</h1>
@@ -10,9 +11,17 @@ export default function Header({ canExport, lastExport, onOpenVideo, onExport })
         ref={fileRef}
         type="file"
         accept="video/*"
+        multiple
         hidden
-        onChange={(e) => { if (e.target.files[0]) onOpenVideo(e.target.files[0]); e.target.value = ''; }}
+        onChange={(e) => { if (e.target.files.length) onOpenVideo([...e.target.files]); e.target.value = ''; }}
       />
+      {onAddVideos && (
+        <>
+          <button title="Lipește alt video la final" onClick={() => addRef.current.click()}>➕ Adaugă video</button>
+          <input ref={addRef} type="file" accept="video/*" multiple hidden
+            onChange={(e) => { if (e.target.files.length) onAddVideos([...e.target.files]); e.target.value = ''; }} />
+        </>
+      )}
       <div className="sp" />
       {lastExport && (
         <span className="hint">

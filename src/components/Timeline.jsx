@@ -2,7 +2,7 @@ import { fmt } from '../lib/format';
 
 const label = (o) => (o.kind === 'image' ? `🖼️ ${o.name}` : o.text);
 
-export default function Timeline({ hasVideo, playing, time, duration, overlays, selectedId, music, removed = [], finalDuration, onTogglePlay, onSeek, onSelect }) {
+export default function Timeline({ hasVideo, playing, time, duration, overlays, selectedId, music, removed = [], bounds = [], finalDuration, onTogglePlay, onSeek, onSelect }) {
   const pct = (v) => `${Math.max(0, Math.min(100, (v / duration) * 100))}%`;
   let musicEnd = duration;
   if (music && !music.loop) musicEnd = Math.min(duration, music.at + (music.duration - music.from));
@@ -22,6 +22,8 @@ export default function Timeline({ hasVideo, playing, time, duration, overlays, 
           {hasVideo && removed.map(([a, b]) => (
             <i key={a} className="cutmark" style={{ left: pct(a), width: pct(b - a) }} />
           ))}
+          {/* unde se lipeste un clip de urmatorul */}
+          {hasVideo && bounds.map((b) => <i key={`b${b}`} className="clipmark" style={{ left: pct(b) }} />)}
         </div>
       </div>
       <div className="tracks">

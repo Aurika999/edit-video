@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { EMOJIS } from '../lib/constants';
 import MusicPanel from './MusicPanel';
 import CutPanel from './CutPanel';
+import ClipList from './ClipList';
 
 const TABS = [
   ['emoji', '😀 Emoji'],
   ['stickere', '🖼️ Stickere'],
   ['text', '🔤 Text'],
   ['muzica', '🎵 Muzică'],
-  ['taie', '✂️ Taie'],
+  ['montaj', '🎬 Montaj'],
 ];
 
 export default function ToolPanel(props) {
@@ -63,7 +64,12 @@ export default function ToolPanel(props) {
 
       {tab === 'muzica' && <MusicPanel {...props} />}
 
-      {tab === 'taie' && (
+      {tab === 'montaj' && (
+        <ClipList clips={props.clips} loading={props.loading} onAddVideos={props.onAddVideos} onMoveClip={props.onMoveClip}
+          onRemoveClip={props.onRemoveClip} onSeek={props.onSeek}
+          hasCuts={!!props.edit && (props.edit.cuts.length > 0 || props.edit.start > 0 || props.edit.end < props.duration)} />
+      )}
+      {tab === 'montaj' && (
         <CutPanel hasVideo={props.hasVideo} edit={props.edit} duration={props.duration} finalDuration={props.finalDuration}
           time={props.time} onEditChange={props.onEditChange} onSeek={props.onSeek} />
       )}
@@ -71,7 +77,7 @@ export default function ToolPanel(props) {
       <h2>Cum se folosește</h2>
       <p className="hint">
         1. Deschide un video.<br />
-        2. Mergi la momentul dorit și adaugă emoji, sticker, text sau muzică. Din <b>✂️ Taie</b> scoți bucățile care nu-ți plac.<br />
+        2. Mergi la momentul dorit și adaugă emoji, sticker, text sau muzică. Din <b>🎬 Montaj</b> lipești mai multe video-uri și scoți bucățile care nu-ți plac.<br />
         3. Trage elementele cu degetul sau cu mouse-ul. Colțul galben le mărește.
         Pe telefon le mărești și le rotești cu două degete; pe calculator, cu rotița mouse-ului.<br />
         4. La „Element selectat” alegi cât timp apar și animația.<br />

@@ -18,7 +18,7 @@ export default function CutPanel({ hasVideo, edit, duration, finalDuration, time
   const [piece, setPiece] = useState({ a: 0, b: 0 });
 
   if (!hasVideo || !edit) {
-    return <p className="hint">Deschide întâi un video, apoi poți tăia din el.</p>;
+    return null;
   }
 
   const set = (patch) => onEditChange({ ...edit, ...patch });
@@ -37,12 +37,13 @@ export default function CutPanel({ hasVideo, edit, duration, finalDuration, time
 
   return (
     <div className="cut">
+      <h2>✂️ Taie</h2>
       <p className="hint">
         Mută bara de timp la locul dorit (sau apasă Play și Pauză), apoi apasă <b>acum</b>.
         Video-ul tău original nu se strică: bucățile tăiate doar nu mai apar în clipul salvat.
       </p>
 
-      <h2>Păstrează clipul</h2>
+      <h2>Păstrează de la… până la…</h2>
       <TimeField label="De la" value={edit.start} onChange={setStart} time={time} />
       <TimeField label="Până la" value={edit.end} onChange={setEnd} time={time} />
 
