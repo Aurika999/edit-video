@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { TEMPLATES, tracksFor } from '../lib/templates';
 import { EVERY, LOOKS } from '../lib/effects';
 
 // Sabloanele (muzica + texte + stickere + efecte pe ritm) si efectele puse de mana.
 export default function TemplatePanel({ hasVideo, music, fx, template, applying, onApplyTemplate, onRemoveTemplate, onFxChange }) {
   const active = TEMPLATES.find((t) => t.id === template?.id);
+  const [lang, setLang] = useState(null); // null = toate
+  const shown = TEMPLATES.filter((t) => !lang || (t.lang ?? 'ro') === lang);
   const beatHint = !music
     ? 'Efectele merg pe ritmul melodiei: alege un șablon sau o melodie din 🎵 Muzică.'
     : music.beat === null
@@ -30,8 +33,13 @@ export default function TemplatePanel({ hasVideo, music, fx, template, applying,
       </p>
       {!hasVideo && <p className="hint"><b>Deschide întâi un video.</b></p>}
 
+      <div className="chips">
+        {[[null, `Toate (${TEMPLATES.length})`], ['ro', '🇷🇴 Română'], ['en', '🇬🇧 English']].map(([l, label]) => (
+          <button key={label} className={lang === l ? 'active' : ''} onClick={() => setLang(l)}>{label}</button>
+        ))}
+      </div>
       <div className="tpl-grid">
-        {TEMPLATES.map((t) => (
+        {shown.map((t) => (
           <button key={t.id} className={`tpl look-${t.fx.look} ${template?.id === t.id ? 'active' : ''}`}
             disabled={!hasVideo || !!applying} onClick={() => onApplyTemplate(t)}>
             <span className="tpl-icon">{applying === t.id ? '⏳' : t.icon}</span>

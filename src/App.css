@@ -106,6 +106,9 @@ a.dl { color: var(--accent); }
 .tpl.look-cald { background: linear-gradient(135deg, #8d4b00, #e08a00); }
 .tpl.look-cinema { background: linear-gradient(135deg, #10202e, #3b5266); }
 .tpl.look-albnegru { background: linear-gradient(135deg, #111, #6a6a6a); }
+.tpl.look-rece { background: linear-gradient(135deg, #0d47a1, #00acc1); }
+.tpl.look-normal { background: linear-gradient(135deg, #1b5e20, #43a047); }
+.tpl.look-rece small, .tpl.look-normal small { color: #f1f1f1; }
 .tpl.look-vii small, .tpl.look-cald small, .tpl.look-albnegru small { color: #f1f1f1; }
 .tpl.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .tpl-active { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel2); }
