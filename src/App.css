@@ -93,6 +93,23 @@ a.dl { color: var(--accent); }
 .cuts li span small { font-size: 11px; }
 .cuts li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .cuts li button:disabled { opacity: .3; }
+/* Sabloane */
+.tpl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+.tpl {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 10px;
+  min-height: 86px; border-width: 2px; background: linear-gradient(135deg, #2b3d52, #1c2836);
+}
+.tpl .tpl-icon { font-size: 24px; line-height: 1.1; }
+.tpl b { font-size: 13px; }
+.tpl small { font-size: 11px; color: var(--muted); line-height: 1.25; }
+.tpl.look-vii { background: linear-gradient(135deg, #7a1fa2, #d81b60 60%, #ff9100); }
+.tpl.look-cald { background: linear-gradient(135deg, #8d4b00, #e08a00); }
+.tpl.look-cinema { background: linear-gradient(135deg, #10202e, #3b5266); }
+.tpl.look-albnegru { background: linear-gradient(135deg, #111, #6a6a6a); }
+.tpl.look-vii small, .tpl.look-cald small, .tpl.look-albnegru small { color: #f1f1f1; }
+.tpl.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.tpl-active { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel2); }
+.tpl-active .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .time small { color: var(--red); font-size: 11px; }
 .cuts { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .cuts li { display: flex; align-items: center; gap: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; }
@@ -134,8 +151,9 @@ button.primary-soft { border-color: var(--red); }
   aside.left { order: 2; }
   aside.right.empty { display: none; }
   aside.left, aside.right { border: 0; border-top: 1px solid var(--line); overflow: visible; }
-  .tabs { grid-template-columns: repeat(5, 1fr); gap: 3px; }
-  .tabs button { font-size: 11px; padding: 6px 1px; }
+  .tabs { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .tabs button { font-size: 13px; padding: 6px 2px; }
+  .tpl-grid { grid-template-columns: repeat(2, 1fr); }
   .emojis { grid-template-columns: repeat(8, 1fr); }
   .emojis button { font-size: 24px; padding: 6px 0; }
   .stickers { grid-template-columns: repeat(3, 1fr); }

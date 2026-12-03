@@ -3,8 +3,10 @@ import { EMOJIS } from '../lib/constants';
 import MusicPanel from './MusicPanel';
 import CutPanel from './CutPanel';
 import ClipList from './ClipList';
+import TemplatePanel from './TemplatePanel';
 
 const TABS = [
+  ['sabloane', '✨ Șabloane'],
   ['emoji', '😀 Emoji'],
   ['stickere', '🖼️ Stickere'],
   ['text', '🔤 Text'],
@@ -14,7 +16,7 @@ const TABS = [
 
 export default function ToolPanel(props) {
   const { library, onAddEmoji, onAddSticker, onAddStickerFiles, onAddText } = props;
-  const [tab, setTab] = useState('emoji');
+  const [tab, setTab] = useState('sabloane');
   const [text, setText] = useState('GOOOL! ⚽');
 
   const submitText = () => { if (text.trim()) onAddText(text.trim()); };
@@ -62,6 +64,12 @@ export default function ToolPanel(props) {
         </>
       )}
 
+      {tab === 'sabloane' && (
+        <TemplatePanel hasVideo={props.hasVideo} music={props.music} fx={props.fx} template={props.template}
+          applying={props.applying} onApplyTemplate={props.onApplyTemplate} onRemoveTemplate={props.onRemoveTemplate}
+          onFxChange={props.onFxChange} />
+      )}
+
       {tab === 'muzica' && <MusicPanel {...props} />}
 
       {tab === 'montaj' && (
@@ -77,7 +85,7 @@ export default function ToolPanel(props) {
       <h2>Cum se folosește</h2>
       <p className="hint">
         1. Deschide un video.<br />
-        2. Mergi la momentul dorit și adaugă emoji, sticker, text sau muzică. Din <b>🎬 Montaj</b> lipești mai multe video-uri și scoți bucățile care nu-ți plac.<br />
+        2. Alege un <b>✨ Șablon</b> (muzică de fotbal + texte + efecte pe ritm) sau pune tu ce vrei: mergi la momentul dorit și adaugă emoji, sticker, text sau muzică. Din <b>🎬 Montaj</b> lipești mai multe video-uri și scoți bucățile care nu-ți plac.<br />
         3. Trage elementele cu degetul sau cu mouse-ul. Colțul galben le mărește.
         Pe telefon le mărești și le rotești cu două degete; pe calculator, cu rotița mouse-ului.<br />
         4. La „Element selectat” alegi cât timp apar și animația.<br />

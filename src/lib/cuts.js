@@ -64,3 +64,15 @@ export function nextKept(removed, t, duration) {
   if (!r) return t < duration ? t : null;
   return r[1] < duration - 0.001 ? r[1] : null;
 }
+
+/** Momentul tf din clipul final -> momentul din original (invers fata de toFinalTime). */
+export function fromFinalTime(removed, duration, tf) {
+  let acc = 0, t = 0;
+  for (const [a, b] of [...removed, [duration, duration]]) {
+    const piece = a - t;
+    if (piece > 0 && tf <= acc + piece) return t + (tf - acc);
+    acc += Math.max(0, piece);
+    t = Math.max(t, b);
+  }
+  return duration;
+}

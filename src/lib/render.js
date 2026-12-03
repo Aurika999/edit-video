@@ -102,18 +102,41 @@ export function drawSelection(ctx, o, W, H) {
   ctx.restore();
 }
 
-export function renderFrame(ctx, { video, overlays, selected, W, H, t, animate = true }) {
+const NO_EFFECT = { scale: 1, flash: 0, dx: 0, dy: 0, filter: '', bars: false };
+
+// fx = efectele pe ritm pentru cadrul acesta (vezi effects.js); se aplica doar pe video,
+// emoji-urile, stickerele si textele raman nemiscate ca sa se poata citi.
+export function renderFrame(ctx, { video, overlays, selected, W, H, t, animate = true, fx = NO_EFFECT }) {
+  ctx.fillStyle = '#000';
   if (video && video.readyState >= 2) {
     // Clipurile lipite pot avea alta forma (de ex. unul vertical): incape intreg, cu negru pe margini.
     const vw = video.videoWidth || W, vh = video.videoHeight || H;
     const k = Math.min(W / vw, H / vh), dw = vw * k, dh = vh * k;
-    if (Math.abs(dw - W) > 1 || Math.abs(dh - H) > 1) {
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, W, H);
+    const moved = fx.scale !== 1 || fx.dx || fx.dy;
+    if (moved || Math.abs(dw - W) > 1 || Math.abs(dh - H) > 1) ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    if (fx.filter) ctx.filter = fx.filter;
+    if (moved) {
+      // tremuratul are nevoie de putin zoom, ca sa nu se vada marginile negre
+      const s = fx.scale * (fx.dx || fx.dy ? 1.05 : 1);
+      ctx.translate(W / 2 + fx.dx * W, H / 2 + fx.dy * H);
+      ctx.scale(s, s);
+      ctx.translate(-W / 2, -H / 2);
     }
     ctx.drawImage(video, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    ctx.restore();
   } else {
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (fx.bars) {
+    // benzi negre sus si jos, ca la film
+    const bh = Math.round(H * 0.09);
     ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, bh);
+    ctx.fillRect(0, H - bh, W, bh);
+  }
+  if (fx.flash > 0) {
+    ctx.fillStyle = `rgba(255,255,255,${fx.flash})`;
     ctx.fillRect(0, 0, W, H);
   }
   for (const o of overlays) if (isVisible(o, t)) drawOverlay(ctx, o, t, W, H, animate);

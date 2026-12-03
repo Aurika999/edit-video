@@ -11,7 +11,11 @@ import { loadImage, renderFrame } from './lib/render';
 import { canShareFile, downloadBlob, exportVideo, isTouchDevice, shareFile } from './lib/exportVideo';
 import { isAudioFile, isImageFile, isVideoFile } from './lib/format';
 import { Player, closeClip, openClip, outputSize } from './lib/player';
-import { emptyEdit, finalDuration, nextKept, removedAt, removedRanges, toFinalTime } from './lib/cuts';
+import { emptyEdit, finalDuration, fromFinalTime, nextKept, removedAt, removedRanges, toFinalTime } from './lib/cuts';
+import { detectBeats } from './lib/beats';
+import { NO_FX, frameFx } from './lib/effects';
+import { buildItems, tracksFor } from './lib/templates';
+import { downloadTrack } from './lib/musicFetch';
 import './App.css';
 
 let nextId = 1;
@@ -32,6 +36,9 @@ export default function App() {
   const [library, setLibrary] = useState(BUILTIN_STICKERS);
   const [music, setMusic] = useState(null); // { name, duration, at, from, volume, loop, fadeIn, fadeOut }
   const [videoVolume, setVideoVolume] = useState(1);
+  const [fx, setFx] = useState(NO_FX); // efectele pe ritm si culorile
+  const [template, setTemplate] = useState(null); // { id, trackIndex } sablonul pus acum
+  const [applying, setApplying] = useState(null); // id-ul sablonului care se pune
   const [edit, setEdit] = useState(null); // taieri: { start, end, cuts: [{ a, b }] }
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -46,7 +53,7 @@ export default function App() {
 
   // Bucla de desenare citeste mereu starea cea mai noua din acest ref.
   const live = useRef({});
-  live.current = { overlays, selectedId, music, videoInfo, exporting: !!exporting, removed, finalDur };
+  live.current = { overlays, selectedId, music, videoInfo, exporting: !!exporting, removed, finalDur, fx };
 
   useEffect(() => {
     let raf, lastT = -1;
@@ -61,11 +68,15 @@ export default function App() {
           else { video.currentTime = next; t = next; }
         }
         const sel = L.exporting ? null : L.overlays.find((o) => o.id === L.selectedId);
-        renderFrame(c.getContext('2d'), { video: video.el, overlays: L.overlays, selected: sel, W: c.width, H: c.height, t, animate: !video.paused || L.exporting });
-        // Muzica merge dupa timpul din clipul FINAL, ca sa nu sara la taieturi.
+        // Muzica (si efectele pe ritm) merg dupa timpul din clipul FINAL, ca sa nu sara la taieturi.
         const m = L.music && { ...L.music, at: toFinalTime(L.removed, L.music.at) };
+        const tf = toFinalTime(L.removed, t);
+        renderFrame(c.getContext('2d'), {
+          video: video.el, overlays: L.overlays, selected: sel, W: c.width, H: c.height, t,
+          animate: !video.paused || L.exporting, fx: frameFx(L.fx, m, musicEl.duration, tf),
+        });
         const inCut = L.removed.length > 0 && !!removedAt(L.removed, t);
-        syncMusic(engine, musicEl, m, toFinalTime(L.removed, t), !video.paused && !video.ended && !inCut, L.finalDur);
+        syncMusic(engine, musicEl, m, tf, !video.paused && !video.ended && !inCut, L.finalDur);
         if (Math.abs(t - lastT) > 0.03) { lastT = t; setTime(t); }
       }
       raf = requestAnimationFrame(loop);
@@ -152,14 +163,25 @@ export default function App() {
     closeClip(c);
   };
 
-  const loadMusic = useCallback((file, credit = null) => {
+  // opts = setari impuse (de ex. de un sablon); opts.beat = ritmul, daca e deja gasit.
+  const musicLoad = useRef(0);
+  const loadMusic = useCallback((file, credit = null, opts = {}) => {
     if (musicEl.src) URL.revokeObjectURL(musicEl.src);
-    musicEl.onloadedmetadata = () =>
+    const token = ++musicLoad.current;
+    musicEl.onloadedmetadata = () => {
       setMusic((prev) => ({
-        name: file.name, duration: musicEl.duration, credit,
+        name: file.name, duration: musicEl.duration, credit, beat: null,
         at: 0, from: 0, volume: 0.7, loop: true, fadeIn: true, fadeOut: true,
         ...(prev ? { at: prev.at, volume: prev.volume, loop: prev.loop, fadeIn: prev.fadeIn, fadeOut: prev.fadeOut } : {}),
+        ...opts,
       }));
+      // Ritmul melodiei, pentru efectele pe ritm (dureaza o secunda-doua).
+      if (!opts.beat) {
+        detectBeats(file).then((beat) => {
+          if (musicLoad.current === token) setMusic((m) => m && { ...m, beat: beat || false });
+        });
+      }
+    };
     musicEl.onerror = () => alert('Nu pot deschide acest fișier audio. Încearcă un MP3.');
     musicEl.src = URL.createObjectURL(file);
     try { engine.ensure(); } catch { /* porneste la primul Play */ }
@@ -172,6 +194,45 @@ export default function App() {
     musicEl.load();
     setMusic(null);
   }, [musicEl]);
+
+  /* ---------- sabloane ---------- */
+  // musicOnly = doar schimbam melodia (butonul "Alta melodie"), restul ramane.
+  const applyTemplate = async (tpl, trackIndex = 0, musicOnly = false) => {
+    const L = live.current;
+    if (!L.videoInfo || applying) return;
+    setApplying(tpl.id);
+    try {
+      const tracks = tracksFor(tpl);
+      const r = tracks[trackIndex % tracks.length];
+      const { file, credit } = await downloadTrack(r);
+      const beat = (await detectBeats(file)) || false;
+      // Melodia porneste direct de unde "da tare", fara intrare lina, ca pe TikTok.
+      loadMusic(file, credit, { at: 0, from: beat ? beat.drop : 0, volume: 0.8, loop: true, fadeIn: false, fadeOut: true, beat });
+      if (!musicOnly) {
+        setVideoVolume(0.3);
+        setFx(tpl.fx);
+        const { removed: R, finalDur: D, videoInfo: vi } = live.current;
+        const items = await buildItems(tpl, { D, W: vi.W, H: vi.H, toSource: (tf) => fromFinalTime(R, vi.duration, tf) });
+        setOverlays((prev) => [...prev.filter((o) => !o.tpl), ...items.map((o) => ({ ...o, id: nextId++, tpl: true }))]);
+        setSelectedId(null);
+        seek(nextKept(R, 0, vi.duration) ?? 0);
+      }
+      setTemplate({ id: tpl.id, trackIndex });
+    } catch {
+      alert('Nu am putut descărca melodia. Verifică internetul și încearcă din nou.');
+    } finally {
+      setApplying(null);
+    }
+  };
+
+  const removeTemplate = () => {
+    setOverlays((prev) => prev.filter((o) => !o.tpl));
+    setSelectedId(null);
+    removeMusic();
+    setFx(NO_FX);
+    setVideoVolume(1);
+    setTemplate(null);
+  };
 
   /* ---------- elemente ---------- */
   const addOverlay = useCallback((partial) => {
@@ -275,7 +336,7 @@ export default function App() {
 
   // Doar pentru testare in modul de dezvoltare (npm run dev).
   if (import.meta.env.DEV) {
-    window.__editor = { loadVideo, addVideos, moveClip, removeClip, clips: clipsRef, loadMusic, addEmoji, addText, addSticker, library, video, musicEl, live, startExport, lastExport };
+    window.__editor = { applyTemplate, removeTemplate, loadVideo, addVideos, moveClip, removeClip, clips: clipsRef, loadMusic, addEmoji, addText, addSticker, library, video, musicEl, live, startExport, lastExport };
   }
 
   return (
@@ -307,6 +368,12 @@ export default function App() {
           finalDuration={finalDur}
           onEditChange={setEdit}
           onSeek={seek}
+          fx={fx}
+          onFxChange={(patch) => setFx((f) => ({ ...f, ...patch }))}
+          template={template}
+          applying={applying}
+          onApplyTemplate={applyTemplate}
+          onRemoveTemplate={removeTemplate}
           clips={clips}
           loading={loading}
           onAddVideos={addVideos}

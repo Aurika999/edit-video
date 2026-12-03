@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { fmt } from '../lib/format';
 import { FOOTBALL_TRACKS } from '../lib/footballMusic';
+import { LICENSE_NAMES, downloadTrack } from '../lib/musicFetch';
 
 // Cauta muzica gratuita (licente Creative Commons) prin Openverse:
 // melodii de pe Jamendo, Freesound si Wikimedia, fara cont si fara cheie.
@@ -19,11 +20,6 @@ const SUGGESTIONS = [
 ];
 // Stilurile din lista de fotbal, in ordinea in care apar (pentru filtrare).
 const MOODS = [...new Set(FOOTBALL_TRACKS.map((t) => t.mood))];
-const LICENSE_NAMES = { cc0: 'CC0 (liber)', pdm: 'Domeniu public', by: 'CC BY', 'by-sa': 'CC BY-SA' };
-
-function needsCredit(license) {
-  return license !== 'cc0' && license !== 'pdm';
-}
 
 export default function OnlineMusic({ onPick }) {
   const [query, setQuery] = useState('sport energetic');
@@ -76,14 +72,7 @@ export default function OnlineMusic({ onPick }) {
     preview.current.pause();
     setPlaying(null);
     try {
-      const res = await fetch(r.url);
-      if (!res.ok) throw new Error(res.status);
-      const blob = await res.blob();
-      const name = `${r.title} – ${r.creator || 'necunoscut'}.mp3`;
-      const file = new File([blob], name, { type: blob.type || 'audio/mpeg' });
-      const credit = needsCredit(r.license)
-        ? `Muzică: „${r.title}” de ${r.creator || 'necunoscut'} (${(LICENSE_NAMES[r.license] || r.license.toUpperCase())} ${r.license_version || ''}) ${r.foreign_landing_url || ''}`.replace(/\s+/g, ' ').trim()
-        : null;
+      const { file, credit } = await downloadTrack(r);
       onPick(file, credit);
     } catch {
       setStatus('Nu am putut descărca melodia. Încearcă alta.');

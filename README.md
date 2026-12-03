@@ -37,6 +37,9 @@ text și muzică peste video, apoi salvezi un fișier MP4 gata de urcat pe YouTu
    video-uri deodată, se lipesc unul după altul; altele le pui la final cu **➕ Adaugă video**.
 2. Mergi la secunda dorită (bara de timp sau săgețile ← →).
 3. Din stânga alegi:
+   - **✨ Șabloane**: cu o atingere se pun muzică de fotbal, texte, stickere și efecte pe ritmul
+     melodiei (zoom, flash, tremurat), ca pe TikTok. **🔀 Altă melodie** schimbă melodia,
+     **❌ Scoate șablonul** le scoate. Tot aici pornești efectele de mână și alegi culorile (Vii, Apus, Cinema, Alb-negru…).
    - **😀 Emoji**: un clic și apare pe video.
    - **🖼️ Stickere**: stickerele RĂZVAN sau un PNG de-al tău.
    - **🔤 Text**: scrii, apeși „Adaugă text”, iar culoarea o alegi din dreapta.
@@ -83,6 +86,7 @@ src/
   components/
     Header.jsx          bara de sus (deschide / salvează)
     ToolPanel.jsx       stânga: Emoji, Stickere, Text, Muzică, Montaj
+    TemplatePanel.jsx   șabloanele și efectele pe ritm
     ClipList.jsx        lista video-urilor lipite
     CutPanel.jsx        tăierea
     MusicPanel.jsx      setările pentru muzică
@@ -97,6 +101,10 @@ src/
     exportVideo.js      salvarea în MP4/WEBM
     player.js           mai multe video-uri lipite, redate ca unul singur
     cuts.js             calculele pentru tăieturi
+    templates.js        șabloanele (ce text, sticker, efect și melodie pune fiecare)
+    beats.js            găsește ritmul melodiei
+    effects.js          zoom / flash / tremurat pe ritm și culorile
+    musicFetch.js       descarcă o melodie gratuită
     stickers.js         lista stickerelor RĂZVAN
     constants.js        emoji-uri, animații, fonturi
   assets/stickere/      PNG-urile stickerelor
