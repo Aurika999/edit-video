@@ -8,7 +8,7 @@ import ExportDialog, { DoneDialog } from './components/ExportDialog';
 import { BUILTIN_STICKERS } from './lib/stickers';
 import { AudioEngine, syncMusic } from './lib/audio';
 import { loadImage, renderFrame } from './lib/render';
-import { canShareFile, downloadBlob, exportVideo, isTouchDevice, shareFile } from './lib/exportVideo';
+import { canShareFile, deviceKind, downloadBlob, exportVideo, shareFile } from './lib/exportVideo';
 import { isAudioFile, isImageFile, isVideoFile } from './lib/format';
 import { Player, closeClip, openClip, outputSize } from './lib/player';
 import { emptyEdit, finalDuration, fromFinalTime, nextKept, removedAt, removedRanges, toFinalTime } from './lib/cuts';
@@ -322,9 +322,12 @@ export default function App() {
       });
       if (res) {
         if (lastExport) URL.revokeObjectURL(lastExport.url);
-        // Pe calculator se descarca singur; pe telefon aratam butoane (descarcarea automata e blocata acolo).
-        const url = isTouchDevice() ? URL.createObjectURL(res.blob) : downloadBlob(res.blob, res.name);
-        setLastExport({ url, name: res.name, size: res.blob.size, type: res.blob.type, blob: res.blob });
+        // Pe calculator si pe Android se descarca singur (pe Android apare direct in Galerie, in albumul Download).
+        // Pe iPhone in Poze se poate salva doar din meniul de distribuire, asa ca acolo aratam un buton.
+        const device = deviceKind();
+        const auto = device === 'desktop' || device === 'android';
+        const url = auto ? downloadBlob(res.blob, res.name) : URL.createObjectURL(res.blob);
+        setLastExport({ url, name: res.name, size: res.blob.size, type: res.blob.type, blob: res.blob, device, auto });
         setShowDone(true);
       }
     } catch (e) {
@@ -421,7 +424,7 @@ export default function App() {
       {showDone && lastExport && !exporting && (
         <DoneDialog
           result={lastExport}
-          canShare={canShareFile(lastExport.blob, lastExport.name)}
+          canShare={lastExport.device !== 'desktop' && canShareFile(lastExport.blob, lastExport.name)}
           onShare={() => shareFile(lastExport.blob, lastExport.name).catch((e) => alert('Nu am putut trimite: ' + e.message))}
           onClose={() => setShowDone(false)}
         />

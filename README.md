@@ -77,6 +77,10 @@ npm run dev -- --host
 În terminal apare o adresă de tip `http://192.168.x.x:5173`. O deschizi în Chrome pe telefon.
 Pe telefon editarea merge mai greu decât pe calculator.
 
+**Salvarea în Galerie:** un site nu poate scrie singur în Galerie, așa că editorul alege drumul cel mai scurt:
+- **Android:** după „Salvează video” clipul se descarcă singur și apare în **Galerie**, în albumul **Download**.
+- **iPhone:** apeși **📲 Salvează în Galerie**, apoi alegi **Salvează video** din meniul telefonului; clipul ajunge în **Poze**.
+
 ## Cum e făcut proiectul
 
 ```

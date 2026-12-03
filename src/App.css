@@ -184,3 +184,9 @@ button.primary-soft { border-color: var(--red); }
 .tracks .use { padding: 4px 8px; font-size: 12px; flex: none; }
 .credit textarea { width: 100%; font-size: 12px; resize: vertical; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font-family: inherit; }
 .credit button { margin-top: 4px; }
+
+/* Fereastra de dupa salvare */
+.done-big { font-size: 18px; font-weight: 600; margin: 8px 0; }
+.steps { text-align: left; margin: 12px 0 4px; padding-left: 22px; font-size: 14px; line-height: 1.45; }
+.steps li { margin: 4px 0; }
+.overlay-msg .btns.col button.primary { font-size: 16px; min-height: 48px; }

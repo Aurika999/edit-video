@@ -142,8 +142,20 @@ export async function shareFile(blob, name) {
   }
 }
 
-/** Pe telefon/tableta descarcarea automata e des blocata, asa ca acolo aratam butoane. */
 export const isTouchDevice = () => matchMedia('(pointer: coarse)').matches;
+
+/**
+ * Ce fel de aparat e, pentru salvarea in Galerie:
+ *  'android' - descarcarea merge singura si video-ul apare in Galerie (albumul Download);
+ *  'ios'     - in Poze (Galerie) se poate salva doar prin meniul de distribuire, dupa o atingere;
+ *  'desktop' - calculator: se descarca singur in Descarcari.
+ */
+export function deviceKind() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  return isTouchDevice() ? 'other' : 'desktop';
+}
 
 export function downloadBlob(blob, name) {
   const url = URL.createObjectURL(blob);
