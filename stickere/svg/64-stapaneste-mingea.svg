@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="470" viewBox="0 0 1000 470">
+<g transform="rotate(-3 500 235)">
+<clipPath id="pc"><rect x="40" y="60" width="920" height="360" rx="30"/></clipPath>
+<rect x="40" y="60" width="920" height="360" rx="30" fill="#2e9e48"/>
+<g clip-path="url(#pc)"><rect x="40" y="60" width="115" height="360" fill="#38b356"/><rect x="270" y="60" width="115" height="360" fill="#38b356"/><rect x="500" y="60" width="115" height="360" fill="#38b356"/><rect x="730" y="60" width="115" height="360" fill="#38b356"/><rect x="65" y="85" width="870" height="310" fill="none" stroke="#fff" stroke-width="6" opacity="0.55"/><line x1="500" y1="85" x2="500" y2="395" fill="none" stroke="#fff" stroke-width="6" opacity="0.55"/><circle cx="500" cy="240.0" r="80" fill="none" stroke="#fff" stroke-width="6" opacity="0.55"/><rect x="65" y="160" width="90" height="160" fill="none" stroke="#fff" stroke-width="6" opacity="0.55"/><rect x="845" y="160" width="90" height="160" fill="none" stroke="#fff" stroke-width="6" opacity="0.55"/></g>
+<rect x="40" y="60" width="920" height="360" rx="30" fill="none" stroke="#1a1a1a" stroke-width="12"/>
+<text x="500" y="180.0" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="110" letter-spacing="3" fill="#fff" stroke="#1a1a1a" stroke-width="12" data-maxw="740">STĂPÂNEŞTE</text>
+<text x="500" y="315.0" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="110" letter-spacing="3" fill="#ffd600" stroke="#1a1a1a" stroke-width="12" data-maxw="740">MINGEA</text>
+<rect x="330" y="25" width="340" height="80" rx="40" fill="#ffd600" stroke="#1a1a1a" stroke-width="8"/>
+<text x="500" y="66" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="54" letter-spacing="3" fill="#1a1a1a" stroke="#fff" stroke-width="0" data-maxw="290">SFAT</text>
+<g transform="translate(905 330)"><polygon points="0,-90 -48,40 48,40" fill="#ff6d00" stroke="#1a1a1a" stroke-width="8" stroke-linejoin="round"/><polygon points="-17,-45 17,-45 26,-20 -26,-20" fill="#fff"/><rect x="-62" y="36" width="124" height="20" rx="6" fill="#ff6d00" stroke="#1a1a1a" stroke-width="8"/></g>
+</g></svg>

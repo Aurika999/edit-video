@@ -143,6 +143,56 @@ def goal_word(word, color="#ffd600", sub=None, sub_bg="#e53935"):
     return svg(w, h, f'<g transform="rotate(-6 450 225)">\n{body}</g>\n' + ball(720, 195, 0.31), ball=True)
 
 
+def pitch(lines, tag=None, tag_bg="#ffd600", with_ball=False, cone=True):
+    """Tabla de antrenor: teren verde cu linii albe, eticheta sus si 1-2 randuri de text."""
+    w, h = 1000, 470
+    x0, y0, pw, ph = 40, 60, 920, 360
+    body = f'<clipPath id="pc"><rect x="{x0}" y="{y0}" width="{pw}" height="{ph}" rx="30"/></clipPath>\n'
+    body += f'<rect x="{x0}" y="{y0}" width="{pw}" height="{ph}" rx="30" fill="#2e9e48"/>\n'
+    body += '<g clip-path="url(#pc)">'
+    for i in range(0, 8, 2):  # dungi de iarba
+        body += f'<rect x="{x0 + i * pw / 8:.0f}" y="{y0}" width="{pw / 8:.0f}" height="{ph}" fill="#38b356"/>'
+    lw = 'fill="none" stroke="#fff" stroke-width="6" opacity="0.55"'
+    body += f'<rect x="{x0 + 25}" y="{y0 + 25}" width="{pw - 50}" height="{ph - 50}" {lw}/>'
+    body += f'<line x1="500" y1="{y0 + 25}" x2="500" y2="{y0 + ph - 25}" {lw}/><circle cx="500" cy="{y0 + ph / 2}" r="80" {lw}/>'
+    body += f'<rect x="{x0 + 25}" y="{y0 + 100}" width="90" height="{ph - 200}" {lw}/>'
+    body += f'<rect x="{x0 + pw - 115}" y="{y0 + 100}" width="90" height="{ph - 200}" {lw}/></g>\n'
+    body += f'<rect x="{x0}" y="{y0}" width="{pw}" height="{ph}" rx="30" fill="none" stroke="#1a1a1a" stroke-width="12"/>\n'
+    cy = y0 + ph / 2 + 10
+    if len(lines) == 1:
+        body += text(500, cy, lines[0], 140, "#fff", "#1a1a1a", 14, maxw=740)
+    else:
+        body += text(500, cy - 70, lines[0], 110, "#fff", "#1a1a1a", 12, maxw=740)
+        body += text(500, cy + 65, lines[1], 110, "#ffd600", "#1a1a1a", 12, maxw=740)
+    if tag:
+        body += f'<rect x="330" y="25" width="340" height="80" rx="40" fill="{tag_bg}" stroke="#1a1a1a" stroke-width="8"/>\n'
+        body += text(500, 66, tag, 54, "#1a1a1a", "#fff", 0, maxw=290)
+    if cone:  # jalon portocaliu in colt
+        body += ('<g transform="translate(905 330)"><polygon points="0,-90 -48,40 48,40" fill="#ff6d00" stroke="#1a1a1a" stroke-width="8" stroke-linejoin="round"/>'
+                 '<polygon points="-17,-45 17,-45 26,-20 -26,-20" fill="#fff"/>'
+                 '<rect x="-62" y="36" width="124" height="20" rx="6" fill="#ff6d00" stroke="#1a1a1a" stroke-width="8"/></g>\n')
+    if with_ball:
+        body += ball(-15, 255, 0.27)
+    return svg(w, h, f'<g transform="rotate(-3 500 235)">\n{body}</g>', ball=with_ball)
+
+
+def whistle(lines, bg="#1e88e5"):
+    """Fluier de antrenor + text pe banda."""
+    w, h = 1000, 360
+    body = f'<rect x="200" y="80" width="760" height="200" rx="100" fill="{bg}" stroke="#1a1a1a" stroke-width="12"/>\n'
+    body += ('<g transform="translate(150 180) rotate(-15)">'
+             '<path d="M-120 -40 H40 V-75 H95 V-40 H110 Q130 -40 130 -20 V0 Q130 15 110 15 H60 A80 80 0 1 1 -120 -40 Z" '
+             'fill="#ffd600" stroke="#1a1a1a" stroke-width="12" stroke-linejoin="round"/>'
+             '<circle cx="-50" cy="40" r="28" fill="#1a1a1a"/>'
+             '<circle cx="-120" cy="-40" r="14" fill="none" stroke="#1a1a1a" stroke-width="8"/></g>\n')
+    if len(lines) == 1:
+        body += text(600, 180, lines[0], 120, "#fff", "#1a1a1a", 12, maxw=640)
+    else:
+        body += text(600, 135, lines[0], 80, "#fff", "#1a1a1a", 10, maxw=640)
+        body += text(600, 225, lines[1], 80, "#ffd600", "#1a1a1a", 10, maxw=640)
+    return svg(w, h, f'<g transform="rotate(-3 500 180)">\n{body}</g>')
+
+
 # ---------- stickerele: (fisier, nume, limba, svg) ----------
 
 STICKERS = [
@@ -201,6 +251,39 @@ STICKERS = [
     ("55-campionii", "Campionii", "ro", stack("SUNTEM", "CAMPIONII", "#ffd600", with_stars=True)),
     ("56-legenda", "Legendă", "ro", medal("O", "LEGENDĂ", inner="#8e24aa")),
     ("57-uite-asta", "Uite asta!", "ro", bubble(["UITE ASTA!"])),
+    # antrenament - romana
+    ("58-antrenament-stadion", "Antrenament pe stadion", "ro", pitch(["ANTRENAMENT", "PE STADION"], tag="AZI", with_ball=True)),
+    ("59-dribling-antrenament", "Dribling", "ro", pitch(["DRIBLING"], tag="EXERCIŢIU", with_ball=True)),
+    ("60-pozitionare-buna", "Poziționare bună", "ro", medal("POZIŢIONARE", "BUNĂ!", inner="#2e9e48")),
+    ("61-sut-spre-poarta", "Șut spre poartă", "ro", banner("ŞUT SPRE POARTĂ", None, "#e53935", with_ball=True)),
+    ("62-sut", "Șut!", "ro", burst(["ŞUT!"], "#ffd600", "#e53935", with_ball=True)),
+    ("63-pozitioneaza-mingea", "Poziționează bine mingea", "ro", pitch(["POZIŢIONEAZĂ", "BINE MINGEA"], tag="SFAT", cone=False, with_ball=True)),
+    ("64-stapaneste-mingea", "Stăpânește mingea", "ro", pitch(["STĂPÂNEŞTE", "MINGEA"], tag="SFAT")),
+    ("65-control-minge", "Controlul mingii", "ro", stack("CONTROLUL", "MINGII", "#00e5ff", with_ball=True)),
+    ("66-preluare", "Preluare orientată", "ro", banner("PRELUARE", "ORIENTATĂ", "#8e24aa", with_ball=True)),
+    ("67-pasa-buna", "Pasă bună!", "ro", bubble(["PASĂ BUNĂ!"], bg="#00e5ff")),
+    ("68-capul-sus", "Capul sus!", "ro", bubble(["CAPUL SUS!"], bg="#ffd600")),
+    ("69-priveste-jocul", "Privește jocul", "ro", bubble(["PRIVEŞTE", "JOCUL!"])),
+    ("70-incalzirea", "Încălzirea", "ro", whistle(["ÎNCĂLZIREA"], bg="#ff6d00")),
+    ("71-fluier-start", "Start antrenament", "ro", whistle(["START", "ANTRENAMENT"])),
+    ("72-exercitiu-nou", "Exercițiu nou", "ro", button("EXERCIŢIU NOU", "play", bg="#2e9e48")),
+    ("73-inca-o-data", "Încă o dată!", "ro", burst(["ÎNCĂ O", "DATĂ!"], "#00c853", "#fff", outline="#1a1a1a")),
+    ("74-mai-repede", "Mai repede!", "ro", stack("MAI", "REPEDE!", "#ff1744", with_stars=True)),
+    ("75-piciorul-stang", "Și cu stângul!", "ro", banner("ŞI CU STÂNGUL!", "PICIORUL SLAB", "#1565c0", with_ball=True)),
+    ("76-concentrare", "Fii concentrat!", "ro", medal("FII", "CONCENTRAT!", inner="#1e88e5")),
+    ("77-excelent", "Nota 10!", "ro", medal("NOTA", "10!", ring="#ffd600", inner="#1a1a1a", fg="#ffd600")),
+    ("78-munca-rasplatita", "Munca e răsplătită", "ro", stack("MUNCA E", "RĂSPLĂTITĂ", "#ffd600", with_stars=True)),
+    # antrenament - engleza
+    ("79-training-day", "Training day", "en", pitch(["TRAINING", "DAY"], tag="TODAY", with_ball=True)),
+    ("80-dribble", "Dribble!", "en", pitch(["DRIBBLE!"], tag="DRILL", with_ball=True)),
+    ("81-good-positioning", "Good positioning", "en", medal("GOOD", "POSITIONING", inner="#2e9e48")),
+    ("82-shoot", "Shoot!", "en", burst(["SHOOT!"], "#ffd600", "#e53935", with_ball=True)),
+    ("83-shot-on-target", "Shot on target", "en", banner("SHOT ON TARGET", None, "#e53935", with_ball=True)),
+    ("84-ball-control", "Ball control", "en", pitch(["BALL", "CONTROL"], tag="TIP")),
+    ("85-first-touch", "First touch", "en", stack("PERFECT", "FIRST TOUCH", "#00e5ff", with_ball=True)),
+    ("86-head-up", "Head up!", "en", bubble(["HEAD UP!"], bg="#ffd600")),
+    ("87-keep-practicing", "Keep practicing", "en", whistle(["KEEP", "PRACTICING"])),
+    ("88-drill-of-the-day", "Drill of the day", "en", button("DRILL OF THE DAY", "play", bg="#2e9e48")),
 ]
 
 if __name__ == "__main__":

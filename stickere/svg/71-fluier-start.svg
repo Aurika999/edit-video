@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="360" viewBox="0 0 1000 360">
+<g transform="rotate(-3 500 180)">
+<rect x="200" y="80" width="760" height="200" rx="100" fill="#1e88e5" stroke="#1a1a1a" stroke-width="12"/>
+<g transform="translate(150 180) rotate(-15)"><path d="M-120 -40 H40 V-75 H95 V-40 H110 Q130 -40 130 -20 V0 Q130 15 110 15 H60 A80 80 0 1 1 -120 -40 Z" fill="#ffd600" stroke="#1a1a1a" stroke-width="12" stroke-linejoin="round"/><circle cx="-50" cy="40" r="28" fill="#1a1a1a"/><circle cx="-120" cy="-40" r="14" fill="none" stroke="#1a1a1a" stroke-width="8"/></g>
+<text x="600" y="135" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="80" letter-spacing="3" fill="#fff" stroke="#1a1a1a" stroke-width="10" data-maxw="640">START</text>
+<text x="600" y="225" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="80" letter-spacing="3" fill="#ffd600" stroke="#1a1a1a" stroke-width="10" data-maxw="640">ANTRENAMENT</text>
+</g></svg>

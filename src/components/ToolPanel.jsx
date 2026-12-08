@@ -20,7 +20,7 @@ export default function ToolPanel(props) {
   const [tab, setTab] = useState('sabloane');
   const [text, setText] = useState('GOOOL! ⚽');
   const [group, setGroup] = useState(null); // ce stickere se vad (null = toate)
-  const shown = library.filter((st) => !group || (st.lang ?? 'mine') === group);
+  const shown = library.filter((st) => !group || (group === 'training' ? st.training : (st.lang ?? 'mine') === group));
 
   const submitText = () => { if (text.trim()) onAddText(text.trim()); };
 

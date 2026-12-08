@@ -1,6 +1,7 @@
 // Stickerele din editor. Ca sa adaugi unul nou pentru totdeauna: pune PNG-ul in
 // src/assets/stickere/ si adauga in lista de mai jos un rand cu numele fisierului.
 // lang: 'razvan' = cele cu numele tau, 'ro' = mesaje in romana, 'en' = mesaje in engleza.
+// Al 4-lea camp (true) = sticker de antrenament: apare si la filtrul 🏃 Antrenament.
 
 const FILES = import.meta.glob('../assets/stickere/*.png', { eager: true, import: 'default' });
 const src = (file) => FILES[`../assets/stickere/${file}.png`];
@@ -63,14 +64,47 @@ const LIST = [
   ['55-campionii', 'Campionii', 'ro'],
   ['56-legenda', 'Legendă', 'ro'],
   ['57-uite-asta', 'Uite asta!', 'ro'],
+  // antrenament (romana + engleza)
+  ['58-antrenament-stadion', 'Antrenament pe stadion', 'ro', true],
+  ['59-dribling-antrenament', 'Dribling', 'ro', true],
+  ['60-pozitionare-buna', 'Poziționare bună', 'ro', true],
+  ['61-sut-spre-poarta', 'Șut spre poartă', 'ro', true],
+  ['62-sut', 'Șut!', 'ro', true],
+  ['63-pozitioneaza-mingea', 'Poziționează bine mingea', 'ro', true],
+  ['64-stapaneste-mingea', 'Stăpânește mingea', 'ro', true],
+  ['65-control-minge', 'Controlul mingii', 'ro', true],
+  ['66-preluare', 'Preluare orientată', 'ro', true],
+  ['67-pasa-buna', 'Pasă bună!', 'ro', true],
+  ['68-capul-sus', 'Capul sus!', 'ro', true],
+  ['69-priveste-jocul', 'Privește jocul', 'ro', true],
+  ['70-incalzirea', 'Încălzirea', 'ro', true],
+  ['71-fluier-start', 'Start antrenament', 'ro', true],
+  ['72-exercitiu-nou', 'Exercițiu nou', 'ro', true],
+  ['73-inca-o-data', 'Încă o dată!', 'ro', true],
+  ['74-mai-repede', 'Mai repede!', 'ro', true],
+  ['75-piciorul-stang', 'Și cu stângul!', 'ro', true],
+  ['76-concentrare', 'Fii concentrat!', 'ro', true],
+  ['77-excelent', 'Nota 10!', 'ro', true],
+  ['78-munca-rasplatita', 'Munca e răsplătită', 'ro', true],
+  ['79-training-day', 'Training day', 'en', true],
+  ['80-dribble', 'Dribble!', 'en', true],
+  ['81-good-positioning', 'Good positioning', 'en', true],
+  ['82-shoot', 'Shoot!', 'en', true],
+  ['83-shot-on-target', 'Shot on target', 'en', true],
+  ['84-ball-control', 'Ball control', 'en', true],
+  ['85-first-touch', 'First touch', 'en', true],
+  ['86-head-up', 'Head up!', 'en', true],
+  ['87-keep-practicing', 'Keep practicing', 'en', true],
+  ['88-drill-of-the-day', 'Drill of the day', 'en', true],
 ];
 
-export const BUILTIN_STICKERS = LIST.filter(([file]) => src(file)).map(([file, name, lang]) => ({ name, src: src(file), lang }));
+export const BUILTIN_STICKERS = LIST.filter(([file]) => src(file)).map(([file, name, lang, training]) => ({ name, src: src(file), lang, training: !!training }));
 
 export const STICKER_GROUPS = [
   [null, 'Toate'],
   ['razvan', '⭐ RĂZVAN'],
   ['ro', '🇷🇴 Română'],
   ['en', '🇬🇧 English'],
+  ['training', '🏃 Antrenament'],
   ['mine', '📁 Ale mele'],
 ];
