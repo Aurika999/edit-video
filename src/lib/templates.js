@@ -211,6 +211,21 @@ export const TEMPLATES = [
       LOGO,
     ],
   },
+  /* de Craciun */
+  {
+    id: 'christmas', name: 'Merry Christmas', icon: '🎄', desc: 'English: Crăciun fericit, muzică de Crăciun, culori calde',
+    lang: 'en', moods: ['🎄 Crăciun'],
+    fx: { zoomEvery: 4, flashEvery: 0, shakeEvery: 0, look: 'cald' },
+    items: [
+      { kind: 'text', text: 'MERRY CHRISTMAS 🎄', at: 0, len: 3, x: 0.5, y: 0.18, size: 0.1, color: '#ffffff', stroke: '#c62828', anim: 'pop' },
+      { kind: 'emoji', text: '❄️', at: 0.5, len: 3, x: 0.12, y: 0.3, size: 0.12, anim: 'bounce' },
+      { kind: 'image', sticker: 'Ho ho ho!', at: '30%', len: 2.5, x: 0.75, y: 0.3, size: 0.26, anim: 'pop' },
+      { kind: 'image', sticker: 'Christmas goal', at: '55%', len: 2.5, x: 0.5, y: 0.45, size: 0.3, anim: 'pop' },
+      { kind: 'image', sticker: 'Merry Christmas (brad)', at: -3.5, len: 3.5, x: 0.5, y: 0.45, size: 0.5, anim: 'pop' },
+      { kind: 'emoji', text: '🎅', at: -3.5, len: 3.5, x: 0.15, y: 0.72, size: 0.16, anim: 'bounce' },
+      LOGO,
+    ],
+  },
 ];
 
 /** Melodiile potrivite pentru un sablon, in ordine (prima e cea aleasa la inceput). */

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="720" viewBox="0 0 800 720">
+<g transform="rotate(-4 400 380)">
+<rect x="80" y="250" width="640" height="420" rx="18" fill="#1e88e5" stroke="#1a1a1a" stroke-width="12"/>
+<rect x="50" y="200" width="700" height="120" rx="18" fill="#1e88e5" stroke="#1a1a1a" stroke-width="12"/>
+<rect x="360" y="200" width="80" height="470" fill="#ffd600" stroke="#1a1a1a" stroke-width="10"/>
+<path d="M400 200 C300 60 170 110 230 190 C260 225 340 215 400 200 Z" fill="#ffd600" stroke="#1a1a1a" stroke-width="10"/><path d="M400 200 C500 60 630 110 570 190 C540 225 460 215 400 200 Z" fill="#ffd600" stroke="#1a1a1a" stroke-width="10"/><circle cx="400" cy="200" r="34" fill="#ffd600" stroke="#1a1a1a" stroke-width="10"/>
+<text x="400" y="420" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="110" letter-spacing="3" fill="#fff" stroke="#1a1a1a" stroke-width="12" data-maxw="600">BEST GIFT</text>
+<text x="400" y="550" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="110" letter-spacing="3" fill="#fff" stroke="#1a1a1a" stroke-width="12" data-maxw="600">EVER!</text>
+</g></svg>

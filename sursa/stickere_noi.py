@@ -193,6 +193,70 @@ def whistle(lines, bg="#1e88e5"):
     return svg(w, h, f'<g transform="rotate(-3 500 180)">\n{body}</g>')
 
 
+# ---------- Craciun ----------
+
+def snowflake(cx, cy, r, color="#fff", sw=None):
+    sw = sw or max(4, r / 7)
+    d = ""
+    for k in range(6):
+        d += (f'<g transform="rotate({k * 60} {cx} {cy})"><line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - r}"/>'
+              f'<polyline points="{cx - r * 0.28},{cy - r * 0.78} {cx},{cy - r * 0.55} {cx + r * 0.28},{cy - r * 0.78}" fill="none"/></g>')
+    return (f'<g stroke="#1a1a1a" stroke-width="{sw + 6}" stroke-linecap="round" stroke-linejoin="round">{d}</g>'
+            f'<g stroke="{color}" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round">{d}</g>\n')
+
+
+def xmas_tree(lines, band="#e53935", with_ball=False):
+    """Brad cu globuri si stea, cu o banda peste el."""
+    w, h = 760, 860
+    body = '<rect x="345" y="660" width="70" height="110" fill="#8d5524" stroke="#1a1a1a" stroke-width="10"/>\n'
+    for (top, bot, half) in [(110, 340, 170), (220, 500, 250), (340, 680, 320)][::-1]:
+        body += (f'<polygon points="380,{top} {380 + half},{bot} {380 - half},{bot}" fill="#1b8a3a" '
+                 f'stroke="#1a1a1a" stroke-width="12" stroke-linejoin="round"/>\n')
+    for (x, y, c) in [(330, 290, "#e53935"), (440, 320, "#ffd600"), (260, 450, "#1e88e5"), (500, 460, "#e53935"),
+                      (380, 410, "#ffd600"), (200, 640, "#ffd600"), (560, 640, "#1e88e5"), (380, 610, "#e53935")]:
+        body += f'<circle cx="{x}" cy="{y}" r="24" fill="{c}" stroke="#1a1a1a" stroke-width="6"/>\n'
+    body += f'<polygon points="{star_points(380, 100, 75, 32, 5)}" fill="#ffd600" stroke="#1a1a1a" stroke-width="9" stroke-linejoin="round"/>\n'
+    body += f'<g transform="rotate(-6 380 520)"><rect x="20" y="430" width="720" height="190" rx="20" fill="{band}" stroke="#1a1a1a" stroke-width="12"/>\n'
+    if len(lines) == 1:
+        body += text(380, 525, lines[0], 110, "#fff", "#1a1a1a", 12, maxw=650)
+    else:
+        body += text(380, 478, lines[0], 58, "#ffd600", "#1a1a1a", 8, maxw=640)
+        body += text(380, 565, lines[1], 92, "#fff", "#1a1a1a", 10, maxw=650)
+    body += '</g>\n'
+    for (x, y, r) in [(90, 120, 45), (680, 200, 38), (110, 330, 28)]:
+        body += snowflake(x, y, r)
+    if with_ball:
+        body += ball(560, 660, 0.3)
+    return svg(w, h, body, ball=with_ball)
+
+
+def gift(lines, box="#e53935", ribbon="#ffd600"):
+    """Cutie-cadou cu funda si text pe ea."""
+    w, h = 800, 720
+    body = f'<rect x="80" y="250" width="640" height="420" rx="18" fill="{box}" stroke="#1a1a1a" stroke-width="12"/>\n'
+    body += f'<rect x="50" y="200" width="700" height="120" rx="18" fill="{box}" stroke="#1a1a1a" stroke-width="12"/>\n'
+    body += f'<rect x="360" y="200" width="80" height="470" fill="{ribbon}" stroke="#1a1a1a" stroke-width="10"/>\n'
+    body += (f'<path d="M400 200 C300 60 170 110 230 190 C260 225 340 215 400 200 Z" fill="{ribbon}" stroke="#1a1a1a" stroke-width="10"/>'
+             f'<path d="M400 200 C500 60 630 110 570 190 C540 225 460 215 400 200 Z" fill="{ribbon}" stroke="#1a1a1a" stroke-width="10"/>'
+             f'<circle cx="400" cy="200" r="34" fill="{ribbon}" stroke="#1a1a1a" stroke-width="10"/>\n')
+    if len(lines) == 1:
+        body += text(400, 480, lines[0], 130, "#fff", "#1a1a1a", 14, maxw=600)
+    else:
+        body += text(400, 420, lines[0], 110, "#fff", "#1a1a1a", 12, maxw=600)
+        body += text(400, 550, lines[1], 110, "#fff", "#1a1a1a", 12, maxw=600)
+    return svg(w, h, f'<g transform="rotate(-4 400 380)">\n{body}</g>')
+
+
+def xmas_stack(top, big, color="#e53935", top_color="#fff"):
+    """Ca stack(), dar cu fulgi de nea in loc de stele."""
+    w, h = 900, 520
+    body = snowflake(105, 110, 55) + snowflake(805, 95, 45) + snowflake(815, 420, 38)
+    body += text(450, 130, top, 110, top_color, "#1a1a1a", 12, maxw=640)
+    body += text(458, 338, big, 230, "#1a1a1a", "#1a1a1a", 22, maxw=760)
+    body += text(450, 330, big, 230, color, "#1a1a1a", 22, maxw=760)
+    return svg(w, h, f'<g transform="rotate(-5 450 260)">\n{body}</g>')
+
+
 # ---------- stickerele: (fisier, nume, limba, svg) ----------
 
 STICKERS = [
@@ -284,6 +348,17 @@ STICKERS = [
     ("86-head-up", "Head up!", "en", bubble(["HEAD UP!"], bg="#ffd600")),
     ("87-keep-practicing", "Keep practicing", "en", whistle(["KEEP", "PRACTICING"])),
     ("88-drill-of-the-day", "Drill of the day", "en", button("DRILL OF THE DAY", "play", bg="#2e9e48")),
+    # Craciun
+    ("89-merry-christmas", "Merry Christmas!", "en", xmas_stack("MERRY", "CHRISTMAS!")),
+    ("90-merry-christmas-tree", "Merry Christmas (brad)", "en", xmas_tree(["MERRY", "CHRISTMAS"])),
+    ("91-xmas-goal", "Christmas goal", "en", goal_word("XMAS GOAL!", "#fff", sub="MERRY CHRISTMAS", sub_bg="#1b8a3a")),
+    ("92-ho-ho-ho", "Ho ho ho!", "en", bubble(["HO HO HO!"], bg="#e53935", fg="#fff")),
+    ("93-happy-holidays", "Happy holidays", "en", gift(["HAPPY", "HOLIDAYS"])),
+    ("94-happy-new-year", "Happy New Year", "en", xmas_stack("HAPPY", "NEW YEAR!", "#ffd600")),
+    ("95-seasons-greetings", "Season's greetings", "en", banner("SEASON'S GREETINGS", "FROM THE TEAM", "#1b8a3a", sub_bg="#e53935", sub_fg="#fff", with_ball=True)),
+    ("96-best-gift", "Best gift ever", "en", gift(["BEST GIFT", "EVER!"], box="#1e88e5")),
+    ("97-craciun-fericit", "Crăciun fericit!", "ro", xmas_tree(["CRĂCIUN", "FERICIT!"])),
+    ("98-la-multi-ani", "La mulți ani!", "ro", xmas_stack("LA MULŢI", "ANI!", "#ffd600")),
 ]
 
 if __name__ == "__main__":
