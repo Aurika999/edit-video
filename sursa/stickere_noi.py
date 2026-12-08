@@ -133,6 +133,16 @@ def stack(top, big, color, top_color="#fff", with_stars=False, with_ball=False):
     return svg(w, h, f'<g transform="rotate(-5 450 260)">\n{body}</g>', ball=with_ball)
 
 
+def goal_word(word, color="#ffd600", sub=None, sub_bg="#e53935"):
+    """Un cuvant urias (ca GOOOL!) cu minge in dreapta si, optional, o banda mica dedesubt."""
+    w, h = 980, 450
+    body = text(410, 170, word, 200, color, "#1a1a1a", 22, maxw=720)
+    if sub:
+        body += f'<rect x="230" y="300" width="360" height="90" rx="45" fill="{sub_bg}" stroke="#fff" stroke-width="7"/>\n'
+        body += text(410, 345, sub, 66, "#fff", "#1a1a1a", 6, maxw=320)
+    return svg(w, h, f'<g transform="rotate(-6 450 225)">\n{body}</g>\n' + ball(720, 195, 0.31), ball=True)
+
+
 # ---------- stickerele: (fisier, nume, limba, svg) ----------
 
 STICKERS = [
@@ -163,6 +173,34 @@ STICKERS = [
     ("29-hat-trick", "Hat-trick", "en", stack("IT'S A", "HAT-TRICK", "#ff6d00", with_stars=True)),
     ("30-no-way", "No way!", "en", bubble(["NO WAY!"])),
     ("31-like-share", "Like & share", "en", button("LIKE & SHARE", "heart")),
+    # engleza - setul 2 (GOOOAL si altele)
+    ("32-goooal", "GOOOAL!", "en", goal_word("GOOOAL!")),
+    ("33-goooal-what-a-strike", "GOOOAL! What a strike", "en", goal_word("GOOOAL!", "#fff", sub="WHAT A STRIKE")),
+    ("34-goooal-burst", "GOOOAL! (explozie)", "en", burst(["GOOOAL!"], "#ffd600", "#e53935", with_ball=True)),
+    ("35-goal-of-the-season", "Goal of the season", "en", medal("GOAL OF", "THE SEASON", ring="#ffd600", inner="#1a1a1a", fg="#ffd600")),
+    ("36-screamer", "Screamer!", "en", burst(["SCREAMER!"], "#ff6d00", "#fff", outline="#1a1a1a")),
+    ("37-banger", "Banger!", "en", stack("WHAT A", "BANGER!", "#ff1744", with_stars=True)),
+    ("38-free-kick", "Free kick", "en", banner("FREE KICK", "MAGIC", "#2e9e48", with_ball=True)),
+    ("39-penalty", "Penalty!", "en", banner("PENALTY!", None, "#e53935", with_ball=True)),
+    ("40-bicycle-kick", "Bicycle kick", "en", stack("BICYCLE", "KICK!", "#00e5ff", with_ball=True)),
+    ("41-offside", "Offside?!", "en", bubble(["OFFSIDE?!"], bg="#ffd600")),
+    ("42-clean-sheet", "Clean sheet", "en", medal("CLEAN", "SHEET", inner="#1e88e5")),
+    ("43-champions", "Champions", "en", stack("WE ARE", "CHAMPIONS", "#ffd600", with_stars=True)),
+    ("44-legend", "Legend", "en", medal("TRUE", "LEGEND", inner="#8e24aa")),
+    ("45-watch-this", "Watch this!", "en", bubble(["WATCH THIS!"])),
+    ("46-one-more-time", "One more time", "en", bubble(["ONE MORE", "TIME!"], bg="#00e5ff")),
+    ("47-top-5-goals", "Top 5 goals", "en", button("TOP 5 GOALS", "play", bg="#ff6d00")),
+    ("48-follow-for-more", "Follow for more", "en", button("FOLLOW FOR MORE", "heart", bg="#8e24aa")),
+    ("49-crazy-skills", "Crazy skills", "en", banner("CRAZY SKILLS", "WOW", "#1a1a1a", fg="#ffd600", sub_bg="#e53935", sub_fg="#fff")),
+    # romana - setul 2
+    ("50-goool", "GOOOL!", "ro", goal_word("GOOOL!")),
+    ("51-golazo", "GOLAZO!", "ro", burst(["GOLAZO!"], "#00c853", "#ffd600", with_ball=True)),
+    ("52-lovitura-libera", "Lovitură liberă", "ro", banner("LOVITURĂ LIBERĂ", None, "#2e9e48", with_ball=True)),
+    ("53-penalty-ro", "Penalty! (RO)", "ro", stack("E", "PENALTY!", "#ff1744")),
+    ("54-ofsaid", "Ofsaid?!", "ro", bubble(["OFSAID?!"], bg="#ffd600")),
+    ("55-campionii", "Campionii", "ro", stack("SUNTEM", "CAMPIONII", "#ffd600", with_stars=True)),
+    ("56-legenda", "Legendă", "ro", medal("O", "LEGENDĂ", inner="#8e24aa")),
+    ("57-uite-asta", "Uite asta!", "ro", bubble(["UITE ASTA!"])),
 ]
 
 if __name__ == "__main__":

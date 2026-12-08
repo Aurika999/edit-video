@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="700" height="820" viewBox="0 0 700 820">
+<polygon points="230,520 160,800 260,740 330,800 360,560" fill="#1e88e5" stroke="#1a1a1a" stroke-width="10" stroke-linejoin="round"/>
+<polygon points="470,520 540,800 440,740 370,800 340,560" fill="#1e88e5" stroke="#1a1a1a" stroke-width="10" stroke-linejoin="round"/>
+<circle cx="350" cy="340" r="310" fill="#ffd600" stroke="#1a1a1a" stroke-width="14"/>
+<circle cx="350" cy="340" r="250" fill="#1e88e5" stroke="#1a1a1a" stroke-width="8"/>
+<polygon points="350.0,95.0 365.3,134.0 407.1,136.5 374.7,163.0 385.3,203.5 350.0,181.0 314.7,203.5 325.3,163.0 292.9,136.5 334.7,134.0" fill="#ffd600" stroke="#1a1a1a" stroke-width="6" stroke-linejoin="round"/>
+<text x="350" y="300" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="120" letter-spacing="3" fill="#fff" stroke="#1a1a1a" stroke-width="12" data-maxw="400">CLEAN</text>
+<text x="350" y="430" font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke-linejoin="round" font-size="100" letter-spacing="3" fill="#fff" stroke="#1a1a1a" stroke-width="10" data-maxw="420">SHEET</text>
+</svg>
