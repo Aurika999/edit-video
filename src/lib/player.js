@@ -63,9 +63,23 @@ export class Player extends EventTarget {
   playing = false;
   _ended = false;
   #hooked = new WeakSet();
+  #shown = null; // ultimul <video> care avea un cadru gata de aratat
+  #primed = -1; // clipul urmator pe care l-am pregatit deja
+  #watch = 0;
 
-  /** Elementul <video> care se vede acum (din el se deseneaza cadrul). */
+  /** Elementul <video> al clipului curent. */
   get el() { return this.clips[this.i]?.el ?? null; }
+
+  /**
+   * Elementul din care se deseneaza cadrul. Cand trecem la clipul urmator si acesta
+   * nu are inca un cadru gata (pe telefon dureaza putin), aratam mai departe ultimul
+   * cadru al clipului de dinainte, ca sa nu se vada negru.
+   */
+  get frameEl() {
+    const el = this.el;
+    if (!el || el.readyState >= 2) return (this.#shown = el);
+    return this.#shown && this.clips.some((c) => c.el === this.#shown) ? this.#shown : el;
+  }
   get readyState() { return this.el?.readyState ?? 0; }
   get duration() { return this.clips.reduce((s, c) => s + c.duration, 0); }
   get paused() { return !this.playing; }
@@ -82,7 +96,7 @@ export class Player extends EventTarget {
     let k = 0;
     while (k < this.clips.length - 1 && t >= this.clips[k + 1].offset) k++;
     const c = this.clips[k];
-    if (k !== this.i) { this.el?.pause(); this.i = k; }
+    if (k !== this.i) { this.el?.pause(); this.i = k; this.#primed = -1; }
     this._ended = false;
     c.el.currentTime = Math.min(t - c.offset, c.duration);
     if (this.playing && c.el.paused) c.el.play().catch(() => {});
@@ -96,6 +110,8 @@ export class Player extends EventTarget {
     this.clips = clips.map((c) => { const o = { ...c, offset }; offset += c.duration; return o; });
     for (const c of this.clips) this.#hook(c.el);
     this.playing = false;
+    this.#stopWatch();
+    this.#primed = -1;
     this.i = 0;
     if (this.clips.length) this.currentTime = Math.min(t, this.duration);
     this.dispatchEvent(new Event('pause'));
@@ -111,26 +127,52 @@ export class Player extends EventTarget {
   // Clipul curent s-a terminat: trecem la urmatorul sau ne oprim la final.
   #next() {
     if (this.i < this.clips.length - 1) {
+      this.clips[this.i].el.pause();
       this.i++;
+      this.#primed = -1;
       const el = this.el;
       if (el.currentTime > 0.001) el.currentTime = 0;
       if (this.playing) el.play().catch(() => {});
       return;
     }
+    this.#stopWatch();
     this.playing = false;
     this._ended = true;
     this.dispatchEvent(new Event('pause'));
     this.dispatchEvent(new Event('ended'));
   }
 
+  // Cat timp merge redarea, verificam de cateva ori pe secunda ca trecerea dintre clipuri
+  // chiar se face: pe telefon evenimentul "ended" uneori nu vine, sau clipul urmator
+  // nu porneste din prima.
+  #tick = () => {
+    if (!this.playing) return;
+    const c = this.clips[this.i];
+    if (!c) return;
+    const el = c.el;
+    if (el.ended || (el.paused && !el.seeking && el.currentTime >= c.duration - 0.06)) { this.#next(); return; }
+    if (el.paused && !el.seeking) el.play().catch(() => {});
+    // Cu ~2 s inainte de final pregatim clipul urmator (primul lui cadru), ca trecerea sa fie lina.
+    const n = this.clips[this.i + 1];
+    if (n && this.#primed !== this.i + 1 && c.duration - el.currentTime < 2) {
+      this.#primed = this.i + 1;
+      n.el.currentTime = 0;
+    }
+  };
+
+  #startWatch() { if (!this.#watch) this.#watch = setInterval(this.#tick, 100); }
+  #stopWatch() { clearInterval(this.#watch); this.#watch = 0; }
+
   play() {
     const el = this.el;
     if (!el) return Promise.resolve();
     if (this._ended) this.currentTime = 0;
     this.playing = true;
+    this.#startWatch();
     this.dispatchEvent(new Event('play'));
     return this.el.play().catch((e) => {
       this.playing = false;
+      this.#stopWatch();
       this.dispatchEvent(new Event('pause'));
       throw e;
     });
@@ -138,6 +180,7 @@ export class Player extends EventTarget {
 
   pause() {
     this.playing = false;
+    this.#stopWatch();
     this.el?.pause();
     this.dispatchEvent(new Event('pause'));
   }

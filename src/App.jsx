@@ -72,7 +72,7 @@ export default function App() {
         const m = L.music && { ...L.music, at: toFinalTime(L.removed, L.music.at) };
         const tf = toFinalTime(L.removed, t);
         renderFrame(c.getContext('2d'), {
-          video: video.el, overlays: L.overlays, selected: sel, W: c.width, H: c.height, t,
+          video: video.frameEl, overlays: L.overlays, selected: sel, W: c.width, H: c.height, t,
           animate: !video.paused || L.exporting, fx: frameFx(L.fx, m, musicEl.duration, tf),
         });
         const inCut = L.removed.length > 0 && !!removedAt(L.removed, t);
