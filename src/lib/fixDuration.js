@@ -59,6 +59,20 @@ function fixMp4(b, seconds) {
         const tv = b[tkhd.data];
         put(tkhd.data + 4 + (tv === 1 ? 16 : 8) + 8, tv);
       }
+      // mdhd (in mdia): telefoanele Android (Galerie, Google Foto) iau durata de AICI,
+      // nu din mvhd. Are timescale-ul lui propriu (ex. 90000 la video, 48000 la sunet).
+      const mdia = boxes(b, dv, k.data, k.end).find((x) => x.type === 'mdia');
+      const mdhd = mdia && boxes(b, dv, mdia.data, mdia.end).find((x) => x.type === 'mdhd');
+      if (mdhd) {
+        const mv = b[mdhd.data];
+        const mtsPos = mdhd.data + 4 + (mv === 1 ? 16 : 8);
+        const mts = dv.getUint32(mtsPos);
+        if (mts) {
+          const md = Math.round(seconds * mts);
+          if (mv === 1) dv.setBigUint64(mtsPos + 4, BigInt(md));
+          else dv.setUint32(mtsPos + 4, md);
+        }
+      }
     } else if (k.type === 'mvex') {
       const mehd = boxes(b, dv, k.data, k.end).find((x) => x.type === 'mehd');
       if (mehd) put(mehd.data + 4, b[mehd.data]);
