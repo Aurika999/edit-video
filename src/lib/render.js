@@ -14,14 +14,36 @@ export function getImage(src) {
 
 export function loadImage(src) {
   const img = getImage(src);
-  if (img.complete && img.naturalWidth) return Promise.resolve(img);
+  if (img.complete && img.naturalWidth) { getBitmap(src); return Promise.resolve(img); }
   return new Promise((resolve, reject) => {
-    img.addEventListener('load', () => resolve(img), { once: true });
+    img.addEventListener('load', () => { getBitmap(src); resolve(img); }, { once: true });
     img.addEventListener('error', reject, { once: true });
   });
 }
 
-export const isVisible = (o, t) => t >= o.start && t <= o.end;
+// Stickerele se deseneaza dintr-o copie gata decodata (un canvas de cel mult 1024 px),
+// facuta o singura data. Altfel browserul (mai ales pe Android, unde are putina memorie
+// pentru imagini) decodeaza PNG-ul din nou in timpul redarii si video-ul se blocheaza;
+// la stickerele proprii mari (poze de 4000 px) se bloca aproape la fiecare cadru.
+const STICKER_MAX = 1024;
+const bitmapCache = new Map();
+function getBitmap(src) {
+  const cached = bitmapCache.get(src);
+  if (cached) return cached;
+  const img = getImage(src);
+  if (!img.complete || !img.naturalWidth) return null;
+  const k = Math.min(1, STICKER_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth * k));
+  c.height = Math.max(1, Math.round(img.naturalHeight * k));
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(img, 0, 0, c.width, c.height);
+  bitmapCache.set(src, c);
+  return c;
+}
+
+export const isVisible =(o, t) => t >= o.start && t <= o.end;
 
 const easeOutBack = (p) => {
   const c1 = 1.70158, c3 = c1 + 1;
@@ -60,8 +82,8 @@ export function drawOverlay(ctx, o, t, W, H, animate = true) {
   ctx.rotate((o.rot * Math.PI) / 180);
   ctx.scale(st.s, st.s);
   if (o.kind === 'image') {
-    const img = getImage(o.src);
-    if (img.complete && img.naturalWidth) ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    const bmp = getBitmap(o.src);
+    if (bmp) ctx.drawImage(bmp, -w / 2, -h / 2, w, h);
   } else {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -108,9 +130,10 @@ const NO_EFFECT = { scale: 1, flash: 0, dx: 0, dy: 0, filter: '', bars: false };
 // emoji-urile, stickerele si textele raman nemiscate ca sa se poata citi.
 export function renderFrame(ctx, { video, overlays, selected, W, H, t, animate = true, fx = NO_EFFECT }) {
   ctx.fillStyle = '#000';
-  if (video && video.readyState >= 2) {
+  // video poate fi si un canvas (ultimul cadru pastrat cat se incarca clipul urmator)
+  if (video && (video.readyState === undefined || video.readyState >= 2)) {
     // Clipurile lipite pot avea alta forma (de ex. unul vertical): incape intreg, cu negru pe margini.
-    const vw = video.videoWidth || W, vh = video.videoHeight || H;
+    const vw = video.videoWidth || video.width || W, vh = video.videoHeight || video.height || H;
     const k = Math.min(W / vw, H / vh), dw = vw * k, dh = vh * k;
     const moved = fx.scale !== 1 || fx.dx || fx.dy;
     if (moved || Math.abs(dw - W) > 1 || Math.abs(dh - H) > 1) ctx.fillRect(0, 0, W, H);

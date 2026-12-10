@@ -2,7 +2,9 @@
 // are currentTime, duration, play(), pause(), paused, ended si evenimentele
 // play / pause / ended / seeked. Restul aplicatiei lucreaza cu timpul "lipit".
 //
-// Fiecare clip are elementul lui <video>; cand unul se termina porneste urmatorul.
+// Toate clipurile se redau in ACELASI element <video>: la trecerea la clipul urmator
+// ii schimbam fisierul. Telefoanele (mai ales Android) pot decoda doar cateva video-uri
+// deodata; cu cate un <video> pentru fiecare clip, al doilea clip uneori nu mai pornea.
 
 import { MAX_SIZE } from './constants';
 
@@ -11,14 +13,12 @@ let nextClipId = 1;
 /** Deschide un fisier video si afla durata si marimea lui. */
 export function openClip(file) {
   return new Promise((resolve, reject) => {
-    const el = Object.assign(document.createElement('video'), { playsInline: true, preload: 'auto' });
+    const el = Object.assign(document.createElement('video'), { playsInline: true, preload: 'metadata', muted: true });
     el.setAttribute('playsinline', '');
-    // Pe iPhone, un video care nu e in pagina uneori nu-si mai arata cadrele: il punem in pagina, invizibil.
-    Object.assign(el.style, { position: 'fixed', left: 0, top: 0, width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' });
-    document.body.appendChild(el);
     const url = URL.createObjectURL(file);
+    const close = () => { el.removeAttribute('src'); el.load(); };
     const fail = () => {
-      el.remove();
+      close();
       URL.revokeObjectURL(url);
       reject(new Error(`Nu pot deschide „${file.name}”. Încearcă un fișier MP4 sau WEBM.`));
     };
@@ -36,17 +36,16 @@ export function openClip(file) {
       }
       const d = Number.isFinite(el.duration) ? el.duration : 0;
       if (d <= 0) { fail(); return; }
-      el.currentTime = 0;
+      const info = { id: nextClipId++, url, name: file.name, duration: d, w: el.videoWidth || 1280, h: el.videoHeight || 720 };
       el.onerror = null;
-      resolve({ id: nextClipId++, el, url, name: file.name, duration: d, w: el.videoWidth || 1280, h: el.videoHeight || 720 });
+      close(); // elementul asta a fost doar ca sa aflam durata; redarea se face in Player
+      resolve(info);
     };
     el.src = url;
   });
 }
 
 export function closeClip(c) {
-  c.el.pause();
-  c.el.remove();
   URL.revokeObjectURL(c.url);
 }
 
@@ -58,36 +57,58 @@ export function outputSize(clips) {
 }
 
 export class Player extends EventTarget {
-  clips = []; // [{ id, el, name, duration, offset, ... }]
+  clips = []; // [{ id, url, name, duration, offset, ... }]
   i = 0; // clipul care se vede acum
   playing = false;
   _ended = false;
-  #hooked = new WeakSet();
-  #shown = null; // ultimul <video> care avea un cadru gata de aratat
-  #primed = -1; // clipul urmator pe care l-am pregatit deja
+
+  #url = null; // fisierul pus acum in <video>
+  #loading = false; // se incarca alt clip in <video>
+  #loadStart = 0;
+  #local = 0; // unde trebuie sa ajunga in clip dupa incarcare
+  #hold = document.createElement('canvas'); // ultimul cadru, aratat cat se incarca clipul urmator
+  #holdOk = false;
   #watch = 0;
 
-  /** Elementul <video> al clipului curent. */
-  get el() { return this.clips[this.i]?.el ?? null; }
-
-  /**
-   * Elementul din care se deseneaza cadrul. Cand trecem la clipul urmator si acesta
-   * nu are inca un cadru gata (pe telefon dureaza putin), aratam mai departe ultimul
-   * cadru al clipului de dinainte, ca sa nu se vada negru.
-   */
-  get frameEl() {
-    const el = this.el;
-    if (!el || el.readyState >= 2) return (this.#shown = el);
-    return this.#shown && this.clips.some((c) => c.el === this.#shown) ? this.#shown : el;
+  constructor() {
+    super();
+    const m = (this.media = Object.assign(document.createElement('video'), { playsInline: true, preload: 'auto' }));
+    m.setAttribute('playsinline', '');
+    // Pe iPhone, un video care nu e in pagina uneori nu-si mai arata cadrele: il punem in pagina, invizibil.
+    Object.assign(m.style, { position: 'fixed', left: 0, top: 0, width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' });
+    document.body.appendChild(m);
+    m.addEventListener('loadedmetadata', () => { if (this.#loading) m.currentTime = this.#local; });
+    m.addEventListener('seeked', () => {
+      if (this.#loading) {
+        this.#loading = false;
+        if (this.playing) m.play().catch(() => {});
+      }
+      this.dispatchEvent(new Event('seeked'));
+    });
+    m.addEventListener('ended', () => { if (this.playing && !this.#loading) this.#next(); });
   }
-  get readyState() { return this.el?.readyState ?? 0; }
+
+  /** Elementul <video> in care se redau clipurile (sunetul lui intra in amestec). */
+  get el() { return this.media; }
+  get readyState() { return this.#loading ? 0 : this.media.readyState; }
   get duration() { return this.clips.reduce((s, c) => s + c.duration, 0); }
   get paused() { return !this.playing; }
   get ended() { return this._ended; }
 
+  /**
+   * Din ce se deseneaza cadrul: din <video>, iar cat se incarca clipul urmator
+   * din ultimul cadru pastrat, ca sa nu se vada negru.
+   */
+  get frameEl() {
+    if (!this.#loading && this.media.readyState >= 2) return this.media;
+    return this.#holdOk ? this.#hold : this.media;
+  }
+
   get currentTime() {
     const c = this.clips[this.i];
-    return c ? c.offset + Math.min(c.el.currentTime, c.duration) : 0;
+    if (!c) return 0;
+    const local = this.#loading ? this.#local : this.media.currentTime;
+    return c.offset + Math.min(local, c.duration);
   }
 
   set currentTime(t) {
@@ -96,43 +117,57 @@ export class Player extends EventTarget {
     let k = 0;
     while (k < this.clips.length - 1 && t >= this.clips[k + 1].offset) k++;
     const c = this.clips[k];
-    if (k !== this.i) { this.el?.pause(); this.i = k; this.#primed = -1; }
+    const local = Math.min(t - c.offset, c.duration);
+    this.i = k;
     this._ended = false;
-    c.el.currentTime = Math.min(t - c.offset, c.duration);
-    if (this.playing && c.el.paused) c.el.play().catch(() => {});
+    if (c.url !== this.#url) this.#load(c, local);
+    else if (this.#loading) this.#local = local;
+    else {
+      this.media.currentTime = local;
+      if (this.playing && this.media.paused) this.media.play().catch(() => {});
+    }
+  }
+
+  // Pune alt clip in <video>; dupa incarcare sare la `local` (si porneste, daca redam).
+  #load(c, local) {
+    const m = this.media;
+    if (!this.#loading && m.readyState >= 2 && m.videoWidth) {
+      this.#hold.width = m.videoWidth;
+      this.#hold.height = m.videoHeight;
+      try { this.#hold.getContext('2d').drawImage(m, 0, 0); this.#holdOk = true; } catch { this.#holdOk = false; }
+    }
+    this.#loading = true;
+    this.#loadStart = performance.now();
+    this.#local = local;
+    this.#url = c.url;
+    m.src = c.url;
   }
 
   /** Pune lista noua de clipuri (in ordinea in care se lipesc). */
   setClips(clips) {
     const t = this.currentTime;
-    this.el?.pause();
-    let offset = 0;
-    this.clips = clips.map((c) => { const o = { ...c, offset }; offset += c.duration; return o; });
-    for (const c of this.clips) this.#hook(c.el);
+    this.media.pause();
     this.playing = false;
     this.#stopWatch();
-    this.#primed = -1;
+    let offset = 0;
+    this.clips = clips.map((c) => { const o = { ...c, offset }; offset += c.duration; return o; });
     this.i = 0;
     if (this.clips.length) this.currentTime = Math.min(t, this.duration);
+    else {
+      this.#url = null;
+      this.#loading = false;
+      this.#holdOk = false;
+      this.media.removeAttribute('src');
+      this.media.load();
+    }
     this.dispatchEvent(new Event('pause'));
-  }
-
-  #hook(el) {
-    if (this.#hooked.has(el)) return;
-    this.#hooked.add(el);
-    el.addEventListener('seeked', () => { if (el === this.el) this.dispatchEvent(new Event('seeked')); });
-    el.addEventListener('ended', () => { if (el === this.el) this.#next(); });
   }
 
   // Clipul curent s-a terminat: trecem la urmatorul sau ne oprim la final.
   #next() {
     if (this.i < this.clips.length - 1) {
-      this.clips[this.i].el.pause();
       this.i++;
-      this.#primed = -1;
-      const el = this.el;
-      if (el.currentTime > 0.001) el.currentTime = 0;
-      if (this.playing) el.play().catch(() => {});
+      this.#load(this.clips[this.i], 0);
       return;
     }
     this.#stopWatch();
@@ -142,35 +177,37 @@ export class Player extends EventTarget {
     this.dispatchEvent(new Event('ended'));
   }
 
-  // Cat timp merge redarea, verificam de cateva ori pe secunda ca trecerea dintre clipuri
-  // chiar se face: pe telefon evenimentul "ended" uneori nu vine, sau clipul urmator
-  // nu porneste din prima.
+  // Cat timp merge redarea, verificam de cateva ori pe secunda ca nu s-a blocat nimic:
+  // pe telefon evenimentul "ended" uneori nu vine, sau video-ul nu porneste din prima.
   #tick = () => {
     if (!this.playing) return;
+    const m = this.media;
+    if (this.#loading) {
+      // incarcarea s-a blocat: mai incercam o data
+      if (performance.now() - this.#loadStart > 4000) {
+        const c = this.clips[this.i];
+        this.#url = null;
+        if (c) this.#load(c, this.#local);
+      }
+      return;
+    }
     const c = this.clips[this.i];
     if (!c) return;
-    const el = c.el;
-    if (el.ended || (el.paused && !el.seeking && el.currentTime >= c.duration - 0.06)) { this.#next(); return; }
-    if (el.paused && !el.seeking) el.play().catch(() => {});
-    // Cu ~2 s inainte de final pregatim clipul urmator (primul lui cadru), ca trecerea sa fie lina.
-    const n = this.clips[this.i + 1];
-    if (n && this.#primed !== this.i + 1 && c.duration - el.currentTime < 2) {
-      this.#primed = this.i + 1;
-      n.el.currentTime = 0;
-    }
+    if (m.ended || (m.paused && !m.seeking && m.currentTime >= c.duration - 0.06)) { this.#next(); return; }
+    if (m.paused && !m.seeking) m.play().catch(() => {});
   };
 
   #startWatch() { if (!this.#watch) this.#watch = setInterval(this.#tick, 100); }
   #stopWatch() { clearInterval(this.#watch); this.#watch = 0; }
 
   play() {
-    const el = this.el;
-    if (!el) return Promise.resolve();
+    if (!this.clips.length) return Promise.resolve();
     if (this._ended) this.currentTime = 0;
     this.playing = true;
     this.#startWatch();
     this.dispatchEvent(new Event('play'));
-    return this.el.play().catch((e) => {
+    if (this.#loading) return Promise.resolve(); // porneste singur dupa incarcare
+    return this.media.play().catch((e) => {
       this.playing = false;
       this.#stopWatch();
       this.dispatchEvent(new Event('pause'));
@@ -181,16 +218,14 @@ export class Player extends EventTarget {
   pause() {
     this.playing = false;
     this.#stopWatch();
-    this.el?.pause();
+    this.media.pause();
     this.dispatchEvent(new Event('pause'));
   }
 
-  /** Pe iPhone fiecare video poate porni doar dupa o atingere: le "deblocam" pe toate odata. */
+  /** Pe iPhone video-ul poate porni doar dupa o atingere: il "deblocam" acum. */
   unlock() {
-    for (const c of this.clips) {
-      if (c.el === this.el && this.playing) continue;
-      c.el.play()?.catch(() => {});
-      c.el.pause();
-    }
+    if (this.playing) return;
+    this.media.play()?.catch(() => {});
+    this.media.pause();
   }
 }

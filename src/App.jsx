@@ -93,6 +93,8 @@ export default function App() {
   }, [video]);
 
   useEffect(() => engine.setVideoVolume(videoVolume), [engine, videoVolume]);
+  // Toate clipurile se redau in acelasi <video>, deci sunetul lui intra o singura data in amestec.
+  useEffect(() => engine.addVideo(video.media), [engine, video]);
 
   /* ---------- fisiere / clipuri ---------- */
   const clipsRef = useRef([]);
@@ -104,7 +106,6 @@ export default function App() {
     clipsRef.current = next;
     setClips(next);
     video.setClips(next);
-    next.forEach((c) => engine.addVideo(c.el));
     if (!next.length) { setVideoInfo(null); setEdit(null); return; }
     const d = video.duration;
     const name = next.length === 1 ? next[0].name : `${next.length} clipuri`;
@@ -134,7 +135,7 @@ export default function App() {
     if (!fresh.length) return;
     const old = clipsRef.current;
     applyClips(fresh, 'reset');
-    old.forEach((c) => { engine.removeVideo(c.el); closeClip(c); });
+    old.forEach(closeClip);
     video.currentTime = 0;
   }, [video, engine, applyClips]);
 
@@ -159,7 +160,6 @@ export default function App() {
     const c = clipsRef.current.find((x) => x.id === id);
     if (!c) return;
     applyClips(clipsRef.current.filter((x) => x !== c), 'reset');
-    engine.removeVideo(c.el);
     closeClip(c);
   };
 
